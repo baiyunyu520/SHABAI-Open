@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "白城云 HTML 托管",
+  "description": "由 control.json 管理各个静态网页的启用状态和入口文件。",
+  "sites": {
+    "demo": {
+      "name": "白城云演示页面",
+      "enabled": true,
+      "entry": "users/demo/index.html",
+      "revision": 1
+    }
+  }
+}
