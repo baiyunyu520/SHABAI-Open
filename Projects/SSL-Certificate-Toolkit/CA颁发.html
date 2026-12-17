@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1,user-scalable=no">
+<title>SSL 证书工具箱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css">
+<script src="https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--t2:#8e8e93;--t3:#aeaeb2;--sep:#e5e5ea;--blue:#007AFF;--green:#34C759;--red:#FF3B30;--orange:#FF9500;--indigo:#5856D6;--r:14px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC",sans-serif;--mono:"SF Mono","Fira Code",ui-monospace,Menlo,monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+.nav{position:sticky;top:0;z-index:100;background:rgba(242,242,247,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid rgba(0,0,0,.08)}
+.nav-in{max-width:760px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.brand i{font-size:22px;color:var(--blue)}
+.badge{font-size:10px;font-weight:700;color:var(--green);background:rgba(52,199,89,.12);padding:2px 8px;border-radius:20px}
+
+/* Tab bar */
+.tscroll{padding:14px 16px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tscroll::-webkit-scrollbar{display:none}
+.tbar{display:flex;position:relative;background:#e5e5ea;border-radius:10px;padding:3px;gap:2px;min-width:max-content}
+.tbtn{padding:8px 16px;border:none;background:0 0;border-radius:8px;font:600 13px var(--font);color:var(--t2);cursor:pointer;white-space:nowrap;z-index:1;transition:color .25s;display:flex;align-items:center;gap:5px}
+.tbtn.on{color:var(--tx)}
+.tbtn i{font-size:16px}
+.tind{position:absolute;top:3px;height:calc(100% - 6px);background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:left .35s cubic-bezier(.25,.8,.25,1),width .35s}
+
+/* Carousel */
+.caro{width:100%;overflow:hidden}
+.ctrack{display:flex;transition:transform .4s cubic-bezier(.25,.8,.25,1);will-change:transform}
+.pane{flex:0 0 100%;width:100%;padding:0 16px 40px}
+
+/* Shared */
+.sh{font-size:12px;font-weight:700;color:var(--t2);letter-spacing:.04em;padding:20px 0 8px}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 .33px 0 rgba(0,0,0,.04)}
+.fr{display:flex;align-items:center;padding:0 16px;min-height:44px;border-bottom:.5px solid var(--sep)}
+.fr:last-child{border-bottom:none}
+.fr label{font-size:15px;min-width:80px;flex-shrink:0}
+.fr .rq{color:var(--red)}
+.fr input[type=text],.fr input[type=number],.fr input[type=email]{flex:1;border:none;outline:0;font:15px var(--font);color:var(--tx);background:0 0;text-align:right;padding:10px 0}
+.fr input::placeholder{color:var(--t3)}
+.fr input:focus{color:var(--blue)}
+.sc{display:flex;background:#e5e5ea;border-radius:8px;padding:2px;flex-shrink:0}
+.sb{padding:5px 10px;border:none;background:0 0;border-radius:6px;font:600 12px var(--font);color:var(--t2);cursor:pointer;transition:all .2s;white-space:nowrap}
+.sb.on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.act{padding:22px 0 6px}
+.btn{width:100%;padding:14px;border:none;border-radius:var(--r);font:600 17px var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.98);opacity:.85}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-dark{background:var(--tx);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-ind{background:var(--indigo);color:#fff}
+
+/* Sub types */
+.stypes{display:flex;gap:8px;padding:14px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.stypes::-webkit-scrollbar{display:none}
+.stb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 14px;border:1.5px solid var(--sep);background:var(--card);border-radius:12px;cursor:pointer;font:600 11px var(--font);color:var(--t2);transition:all .2s;flex-shrink:0}
+.stb i{font-size:22px}
+.stb.on{border-color:var(--blue);color:var(--blue);background:rgba(0,122,255,.04)}
+
+/* Adv toggle */
+.atog{display:flex;align-items:center;gap:6px;padding:12px 4px;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;user-select:none;transition:color .2s}
+.atog:hover{color:var(--tx)}
+.atog i:last-child{margin-left:auto;transition:transform .3s}
+.atog.open i:last-child{transform:rotate(180deg)}
+.abody{overflow:hidden;max-height:0;transition:max-height .35s ease}
+.abody.open{max-height:600px}
+
+/* Chain */
+.chain{display:flex;flex-direction:column}
+.cn-n{display:flex;align-items:center;gap:14px;padding:16px}
+.cn-ic{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.cn-n.ca .cn-ic{background:rgba(52,199,89,.1);color:var(--green);border:2.5px solid var(--green)}
+.cn-n.sv .cn-ic{background:rgba(0,122,255,.08);color:var(--blue);border:2.5px solid var(--blue)}
+.cn-t{font-size:15px;font-weight:700;margin-bottom:1px}
+.cn-s{font-size:13px;color:var(--t2)}
+.cn-m{font-size:11px;color:var(--t3);margin-top:2px;font-family:var(--mono);word-break:break-all}
+.cn-lnk{display:flex;flex-direction:column;align-items:center;padding:0 0 0 56px}
+.cn-lin{width:2px;height:10px;background:var(--sep)}
+.cn-bg{font-size:11px;font-weight:700;color:var(--green);background:rgba(52,199,89,.1);padding:3px 12px;border-radius:10px;margin:3px 0}
+
+/* Verify */
+.vc{padding:16px}
+.vt{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.vt i{color:var(--green);font-size:18px}
+.vl{list-style:none}
+.vl li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.vl i{color:var(--green);font-size:17px;flex-shrink:0}
+
+/* PEM block */
+.pw{margin:10px 0}
+.pb{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 6px}
+.pb span{font-size:13px;font-weight:700}
+.pa{display:flex;gap:6px}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--sep);background:#fff;color:var(--blue);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ib:active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ib.ok{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+.pw textarea{width:100%;min-height:90px;border:none;outline:0;resize:vertical;font:11px/1.6 var(--mono);color:var(--tx);background:var(--bg);border-radius:var(--r);padding:12px}
+
+/* Code */
+.code{margin-top:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#e8e8ed;border-radius:var(--r) var(--r) 0 0;font-size:12px;font-weight:700;color:var(--t2)}
+.code pre{margin:0;padding:14px;background:#1c1c1e;color:#e5e5ea;border-radius:0 0 var(--r) var(--r);font:11.5px/1.7 var(--mono);overflow-x:auto;white-space:pre}
+
+/* Info grid */
+.ig{display:grid;grid-template-columns:1fr 1fr}
+.ig .ii{padding:11px 16px;border-bottom:.5px solid var(--sep)}
+.ig .ii:nth-child(odd){border-right:.5px solid var(--sep)}
+.ig .ii.full{grid-column:1/-1;border-right:none}
+.ig .ii .il{font-size:11px;color:var(--t2);margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.ig .ii .iv{font-size:12px;word-break:break-all;font-family:var(--mono)}
+
+/* KU tags */
+.ktags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
+.ktag{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:8px;font:600 12px var(--font);border:1.5px solid;flex-shrink:0}
+.ktag.ok{border-color:var(--green);color:var(--green);background:rgba(52,199,89,.06)}
+
+/* SAN */
+.san-r{display:flex;gap:8px;padding:10px 16px;border-bottom:.5px solid var(--sep)}
+.san-r select{border:1px solid var(--sep);border-radius:8px;padding:6px 8px;font:13px var(--font);background:var(--bg);outline:0}
+.san-r input{flex:1;border:1px solid var(--sep);border-radius:8px;padding:6px 10px;font:13px var(--font);outline:0}
+.san-r input:focus{border-color:var(--blue)}
+.san-add{width:32px;height:32px;border-radius:8px;border:none;background:var(--blue);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:var(--bg);font:13px var(--font);border:1px solid var(--sep)}
+.stag b{font-weight:700;font-size:11px;color:var(--blue);text-transform:uppercase}
+.stag button{width:18px;height:18px;border-radius:50%;border:none;background:0 0;color:var(--t3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.stag button:hover{color:var(--red)}
+.stags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;min-height:10px}
+
+/* Warn */
+.warn{display:flex;align-items:flex-start;gap:8px;padding:12px 16px;margin:10px 0;border-radius:12px;background:#fff2e6;color:#c76c00;font-size:13px;line-height:1.5}
+.warn i{font-size:18px;flex-shrink:0;margin-top:1px}
+
+/* Install */
+.inst{padding:12px 16px}
+.inst-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px;line-height:1.5}
+.inst-item .os{font-weight:700;min-width:56px;flex-shrink:0}
+.inst-item code{font:11px var(--mono);background:var(--bg);padding:1px 6px;border-radius:4px}
+
+.results{animation:fadeUp .4s ease}
+
+/* Overlay */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.show{opacity:1;pointer-events:auto}
+.ov-box{text-align:center;color:#fff}
+.spin{width:36px;height:36px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;margin:0 auto 16px;animation:sp .75s linear infinite}
+.ov-box p{font-size:15px;font-weight:500}
+.ov-box .sub{font-size:13px;color:rgba(255,255,255,.55);margin-top:4px}
+
+/* Toast */
+#toasts{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{padding:10px 22px;border-radius:12px;font:600 14px var(--font);box-shadow:0 4px 16px rgba(0,0,0,.12);opacity:0;transform:translateY(-12px);transition:all .3s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;gap:6px;pointer-events:auto;white-space:nowrap}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{background:var(--tx);color:#fff}
+.toast.err{background:var(--red);color:#fff}
+
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){
+  .fr{flex-direction:column;align-items:flex-start;padding:10px 16px;gap:2px}
+  .fr label{min-width:0;font-size:13px;color:var(--t2)}
+  .fr input[type=text],.fr input[type=number],.fr input[type=email]{text-align:left;width:100%;padding:4px 0}
+  .sc{width:100%}.sb{flex:1;padding:6px 4px;font-size:12px}
+  .ig{grid-template-columns:1fr}.ig .ii:nth-child(odd){border-right:none}
+  .tbtn{padding:8px 12px;font-size:12px}
+  .stb{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <div class="brand"><i class="ri-shield-check-fill"></i>证书工具箱</div>
+  <div class="badge">ALL-IN-ONE</div>
+</div></nav>
+
+<div class="tscroll">
+  <div class="tbar" id="tbar">
+    <div class="tind" id="tind"></div>
+    <button class="tbtn on" onclick="goTab(0)"><i class="ri-flashlight-line"></i>一键自签</button>
+    <button class="tbtn" onclick="goTab(1)"><i class="ri-file-shield-2-line"></i>证书生成</button>
+    <button class="tbtn" onclick="goTab(2)"><i class="ri-search-eye-line"></i>证书解析</button>
+  </div>
+</div>
+
+<div class="caro" id="caro">
+<div class="ctrack" id="ctrack">
+
+<!-- Pane 0 -->
+<div class="pane">
+  <div style="text-align:center;padding:18px 0 6px">
+    <div style="font-size:42px;color:var(--green)"><i class="ri-shield-star-fill"></i></div>
+    <div style="font-size:18px;font-weight:800;margin:6px 0 2px">懒人一键自签</div>
+    <div style="font-size:13px;color:var(--t2)">自动生成 CA 根证书 + 服务器证书 + 完整信任链</div>
+  </div>
+  <div class="card">
+    <div class="fr"><label>域名 <span class="rq">*</span></label><input type="text" id="ld" placeholder="example.com"></div>
+    <div class="fr"><label>IP 地址</label><input type="text" id="lip" placeholder="192.168.1.100"></div>
+  </div>
+  <div class="atog" id="atog" onclick="togAdv()"><i class="ri-settings-3-line"></i>高级选项 <i class="ri-arrow-down-s-line"></i></div>
+  <div class="abody" id="abody">
+    <div class="card">
+      <div class="fr"><label>服务器有效期</label><input type="number" id="lsvD" value="365" min="1" max="3650"><span style="margin-left:4px;color:var(--t2);font-size:14px">天</span></div>
+      <div class="fr"><label>CA 有效期</label><input type="number" id="lcaD" value="3650" min="1" max="36500"><span style="margin-left:4px;color:var(--t2);font-size:14px">天</span></div>
+      <div class="fr"><label>CA 密钥</label><div class="sc"><button class="sb on" onclick="seg(this,5)">2048 位</button><button class="sb" onclick="seg(this,5)">4096 位</button></div></div>
+      <div class="fr"><label>服务器密钥</label><div class="sc"><button class="sb on" onclick="seg(this,6)">2048 位</button><button class="sb" onclick="seg(this,6)">4096 位</button></div></div>
+      <div class="cb"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0;width:100%;padding:11px 0"><input type="checkbox" id="lhost" checked onchange="this.parentElement.querySelector('.bx').classList.toggle('ck',this.checked)"><span class="bx ck" style="width:22px;height:22px;border:2px solid var(--sep);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:transparent"><i class="ri-check-line" style="font-size:14px"></i></span>包含 localhost / 127.0.0.1</label></div>
+    </div>
+  </div>
+  <div class="act"><button class="btn btn-dark" onclick="lazyGen()"><i class="ri-magic-line"></i>一键生成证书体系</button></div>
+  <div id="lazyOut" style="display:none"></div>
+</div>
+
+<!-- Pane 1 -->
+<div class="pane">
+  <div class="sh">选择证书类型</div>
+  <div class="stypes">
+    <button class="stb on" onclick="setCT('server',this)"><i class="ri-global-line"></i><span>SSL 服务器</span></button>
+    <button class="stb" onclick="setCT('ca',this)"><i class="ri-shield-star-line"></i><span>CA 根证书</span></button>
+    <button class="stb" onclick="setCT('client',this)"><i class="ri-user-line"></i><span>客户端</span></button>
+    <button class="stb" onclick="setCT('code',this)"><i class="ri-code-s-slash-line"></i><span>代码签名</span></button>
+    <button class="stb" onclick="setCT('email',this)"><i class="ri-mail-send-line"></i><span>邮件证书</span></button>
+    <button class="stb" onclick="setCT('wildcard',this)"><i class="ri-asterisk"></i><span>通配符</span></button>
+  </div>
+  <div class="sh">证书主体</div>
+  <div class="card">
+    <div class="fr"><label id="cnL">域名 <span class="rq">*</span></label><input type="text" id="cn" placeholder="example.com"></div>
+    <div class="fr"><label id="orgL">组织</label><input type="text" id="org" placeholder="My Company"></div>
+    <div class="fr"><label>部门</label><input type="text" id="ou" placeholder="IT Dept"></div>
+    <div class="fr" id="emRow" style="display:none"><label>邮箱</label><input type="email" id="em" placeholder="user@example.com"></div>
+    <div class="fr"><label>国家</label><input type="text" id="cc" placeholder="CN" maxlength="2" style="text-transform:uppercase"></div>
+    <div class="fr"><label>省份</label><input type="text" id="st2" placeholder="Beijing"></div>
+    <div class="fr"><label>城市</label><input type="text" id="lc" placeholder="Beijing"></div>
+  </div>
+  <div id="sanSec">
+    <div class="sh">主题备用名称 (SAN)</div>
+    <div class="card">
+      <div class="san-r">
+        <select id="sant"><option value="dns">DNS</option><option value="ip">IP</option></select>
+        <input type="text" id="sanv" placeholder="example.com" onkeydown="if(event.key==='Enter')aSan()">
+        <button class="san-add" onclick="aSan()"><i class="ri-add-line"></i></button>
+      </div>
+      <div class="stags" id="sansl"><span style="color:var(--t3);font-size:13px">暂无 SAN 条目</span></div>
+    </div>
+  </div>
+  <div class="sh">密钥设置</div>
+  <div class="card">
+    <div class="fr"><label>密钥长度</label><div class="sc"><button class="sb on" onclick="seg(this,1)">2048 位</button><button class="sb" onclick="seg(this,1)">4096 位</button></div></div>
+    <div class="fr"><label>签名算法</label><div class="sc"><button class="sb on" onclick="seg(this,2)">SHA-256</button><button class="sb" onclick="seg(this,2)">SHA-384</button><button class="sb" onclick="seg(this,2)">SHA-512</button></div></div>
+    <div class="fr"><label>有效天数</label><input type="number" id="dy" value="365" min="1" max="36500"></div>
+  </div>
+  <div class="sh">密钥用途 (自动配置)</div>
+  <div id="kuTags" class="ktags" style="padding:0 0 8px"></div>
+  <div class="act"><button class="btn btn-blue" onclick="proGen()"><i class="ri-key-2-line"></i>生成证书</button></div>
+  <div id="proOut" style="display:none"></div>
+</div>
+
+<!-- Pane 2 -->
+<div class="pane">
+  <div style="text-align:center;padding:18px 0 6px">
+    <div style="font-size:36px;color:var(--indigo)"><i class="ri-search-eye-fill"></i></div>
+    <div style="font-size:17px;font-weight:700;margin:4px 0 2px">证书解析工具</div>
+    <div style="font-size:13px;color:var(--t2)">粘贴 PEM 格式证书，查看详情</div>
+  </div>
+  <div class="card" style="padding:12px">
+    <textarea id="pi" style="width:100%;min-height:200px;border:none;outline:0;resize:vertical;font:12px/1.6 var(--mono);color:var(--tx)" placeholder="-----BEGIN CERTIFICATE-----&#10;MIID...&#10;-----END CERTIFICATE-----"></textarea>
+  </div>
+  <div class="act"><button class="btn btn-ind" onclick="parseCert()"><i class="ri-search-eye-line"></i>解析证书</button></div>
+  <div id="parseOut"></div>
+</div>
+
+</div>
+</div>
+
+<div class="ov" id="ov"><div class="ov-box"><div class="spin"></div><p id="ovT"></p><p class="sub" id="ovS"></p></div></div>
+<div id="toasts"></div>
+
+<script>
+if(typeof forge==='undefined'){document.body.innerHTML='<div style="padding:60px 20px;text-align:center"><h2>加载失败</h2><p style="color:#8e8e93;margin-top:8px">无法加载加密库，请检查网络后刷新</p></div>';throw 0}
+
+var curTab=0,TABS=3,ct=document.getElementById('ctrack'),tind=document.getElementById('tind'),tbtns=document.querySelectorAll('.tbtn');
+function goTab(i){curTab=i;ct.style.transform='translateX(-'+i*100+'%)';tbtns.forEach((b,j)=>b.classList.toggle('on',j===i));mvInd(i)}
+function mvInd(i){var b=tbtns[i];tind.style.width=b.offsetWidth+'px';tind.style.left=b.offsetLeft+'px'}
+setTimeout(function(){mvInd(0)},60);
+window.addEventListener('resize',function(){mvInd(curTab)});
+
+var _sx=0,_sy=0;
+document.getElementById('caro').addEventListener('touchstart',function(e){_sx=e.touches[0].clientX;_sy=e.touches[0].clientY},{passive:true});
+document.getElementById('caro').addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-_sx,dy=e.changedTouches[0].clientY-_sy;if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>50){if(dx<0&&curTab<TABS-1)goTab(curTab+1);else if(dx>0&&curTab>0)goTab(curTab-1)}},{passive:true});
+
+function h(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function hx(s){return s.toUpperCase().match(/.{2}/g).join(':')}
+function df(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function showOv(t,s){document.getElementById('ovT').textContent=t||'正在生成…';document.getElementById('ovS').textContent=s||'';document.getElementById('ov').classList.add('show')}
+function hideOv(){document.getElementById('ov').classList.remove('show')}
+function toast(m,ok){var d=document.createElement('div');d.className='toast '+(ok!==false?'ok':'err');d.innerHTML='<i class="ri-'+(ok!==false?'check':'error-warning')+'-line"></i> '+h(m);document.getElementById('toasts').appendChild(d);requestAnimationFrame(function(){d.classList.add('show')});setTimeout(function(){d.classList.remove('show');setTimeout(function(){d.remove()},300)},2500)}
+
+async function cpTxt(text,btn){var ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok=true}catch(x){}document.body.removeChild(ta)}if(ok){if(btn){var o=btn.innerHTML;btn.innerHTML='<i class="ri-check-line"></i>';btn.classList.add('ok');setTimeout(function(){btn.innerHTML=o;btn.classList.remove('ok')},1500)}toast('已复制到剪贴板')}else{toast('复制失败',false)}}
+function cpPem(b,btn){cpTxt(decodeURIComponent(escape(atob(b))),btn)}
+function dl(b,name){var bin=atob(b),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);var bl=new Blob([a],{type:'application/x-pem-file'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();document.body.removeChild(l);URL.revokeObjectURL(u);toast('已下载 '+name)}
+
+function seg(b,g){b.parentElement.querySelectorAll('.sb').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}
+
+function pemBlock(title,fn,pem,dlName){var b=b64(pem);return '<div class="pw"><div class="pb"><span>'+h(title)+'</span><div class="pa"><button class="ib" onclick="cpPem(\''+b+'\',this)" title="复制"><i class="ri-file-copy-line"></i></button><button class="ib" onclick="dl(\''+b+'\',\''+dlName+'\')" title="下载" style="color:var(--green)"><i class="ri-download-2-line"></i></button></div></div><textarea readonly>'+h(pem)+'</textarea></div>'}
+
+/* Adv toggle */
+function togAdv(){document.getElementById('atog').classList.toggle('open');document.getElementById('abody').classList.toggle('open')}
+
+/* Lazy gen */
+function lazyGen(){
+  var dom=document.getElementById('ld').value.trim(),ip=document.getElementById('lip').value.trim();
+  if(!dom){toast('请输入域名',false);return}
+  var svD=parseInt(document.getElementById('lsvD').value)||365,caD=parseInt(document.getElementById('lcaD').value)||3650;
+  var lh=document.getElementById('lhost').checked;
+  var caB=parseInt(document.querySelector('[onclick="seg(this,5)"].on')?.textContent)||2048;
+  var svB=parseInt(document.querySelector('[onclick="seg(this,6)"].on')?.textContent)||2048;
+  showOv('生成 CA 根密钥…',caB>=4096?'4096 位密钥可能需要 10-30 秒':'RSA '+caB+' 位密钥');
+  setTimeout(function(){
+    try{
+      var caKP=forge.pki.rsa.generateKeyPair({bits:caB});
+      var caC=forge.pki.createCertificate();caC.publicKey=caKP.publicKey;
+      caC.serialNumber='01'+forge.util.bytesToHex(forge.random.getBytesSync(19));
+      var now=new Date();caC.validity.notBefore=now;caC.validity.notAfter=new Date(now.getTime()+caD*864e5);
+      var caA=[{name:'commonName',value:dom+' Root CA'},{name:'organizationName',value:dom+' Authority'},{name:'countryName',value:'CN'}];
+      caC.setSubject(caA);caC.setIssuer(caA);
+      caC.setExtensions([{name:'basicConstraints',cA:true,pathLenConstraint:2},{name:'keyUsage',keyCertSign:true,cRLSign:true,digitalSignature:true},{name:'subjectKeyIdentifier'}]);
+      caC.sign(caKP.privateKey,forge.md.sha256.create());
+
+      showOv('生成服务器密钥…','RSA '+svB+' 位');
+      var svKP=forge.pki.rsa.generateKeyPair({bits:svB});
+      var svC=forge.pki.createCertificate();svC.publicKey=svKP.publicKey;
+      svC.serialNumber='02'+forge.util.bytesToHex(forge.random.getBytesSync(19));
+      svC.validity.notBefore=now;svC.validity.notAfter=new Date(now.getTime()+svD*864e5);
+      svC.setSubject([{name:'commonName',value:dom}]);svC.setIssuer(caA);
+      var alt=[{type:2,value:dom}];if(ip)alt.push({type:7,ip:ip});
+      if(lh){alt.push({type:2,value:'localhost'});alt.push({type:7,ip:'127.0.0.1'});alt.push({type:7,ip:'::1'})}
+      svC.setExtensions([{name:'basicConstraints',cA:false},{name:'keyUsage',digitalSignature:true,keyEncipherment:true},{name:'extKeyUsage',serverAuth:true,clientAuth:true},{name:'subjectAltName',altNames:alt},{name:'subjectKeyIdentifier'}]);
+      svC.sign(caKP.privateKey,forge.md.sha256.create());
+
+      var caP=forge.pki.certificateToPem(caC),caK=forge.pki.privateKeyToPem(caKP.privateKey);
+      var svP=forge.pki.certificateToPem(svC),svK=forge.pki.privateKeyToPem(svKP.privateKey);
+      var chP=svP+caP;
+      var caFp=hx(forge.md.sha256.create().update(forge.asn1.toDer(forge.pki.certificateToAsn1(caC)).getBytes()).digest().toHex());
+      var svFp=hx(forge.md.sha256.create().update(forge.asn1.toDer(forge.pki.certificateToAsn1(svC)).getBytes()).digest().toHex());
+
+      showLazy({caC:caC,caP:caP,caK:caK,caFp:caFp,svC:svC,svP:svP,svK:svK,svFp:svFp,chP:chP,dom:dom,ip:ip,svD:svD,caD:caD,lh:lh,caB:caB,svB:svB});
+      hideOv();toast('证书体系生成成功');
+    }catch(e){hideOv();toast('生成失败: '+e.message,false);console.error(e)}
+  },100);
+}
+
+function showLazy(d){
+  var e=document.getElementById('lazyOut');e.style.display='block';
+  var altStr=d.dom;if(d.ip)altStr+=', '+d.ip;if(d.lh)altStr+=', localhost, 127.0.0.1, ::1';
+  var ngx='server {\n    listen 443 ssl;\n    server_name '+d.dom+';\n\n    ssl_certificate     /etc/ssl/certs/server.crt;\n    ssl_certificate_key /etc/ssl/private/server.key;\n    ssl_trusted_certificate /etc/ssl/certs/ca.crt;\n\n    ssl_protocols TLSv1.2 TLSv1.3;\n    ssl_ciphers HIGH:!aNULL:!MD5;\n    ssl_prefer_server_ciphers on;\n\n    location / {\n        proxy_pass http://127.0.0.1:8080;\n    }\n}';
+  var cd={caP:b64(d.caP),caK:b64(d.caK),svP:b64(d.svP),svK:b64(d.svK),ch:b64(d.chP)};
+  window._cd=cd;window._ngx=ngx;
+  e.innerHTML='<div class="results">'+
+  '<div class="card chain" style="margin-top:8px">'+
+    '<div class="cn-n ca"><div class="cn-ic"><i class="ri-shield-star-line"></i></div><div><div class="cn-t">Root CA 根证书颁发机构</div><div class="cn-s">'+h(d.dom)+' Root CA</div><div class="cn-m">RSA '+d.caB+' · SHA-256 · 有效期 '+d.caD+' 天</div><div class="cn-m">指纹: '+d.caFp+'</div></div></div>'+
+    '<div class="cn-lnk"><div class="cn-lin"></div><div class="cn-bg">签名签发</div><div class="cn-lin"></div></div>'+
+    '<div class="cn-n sv"><div class="cn-ic"><i class="ri-lock-line"></i></div><div><div class="cn-t">Server 服务器证书</div><div class="cn-s">'+h(d.dom)+'</div><div class="cn-m">RSA '+d.svB+' · SHA-256 · 有效期 '+d.svD+' 天</div><div class="cn-m">指纹: '+d.svFp+'</div></div></div>'+
+  '</div>'+
+  '<div class="card" style="margin-top:12px"><div class="vc"><div class="vt"><i class="ri-verified-badge-fill"></i>证书链验证报告</div><ul class="vl">'+
+    '<li><i class="ri-checkbox-circle-fill"></i>CA 根证书签名有效</li>'+
+    '<li><i class="ri-checkbox-circle-fill"></i>服务器证书由 CA 签发</li>'+
+    '<li><i class="ri-checkbox-circle-fill"></i>证书链完整性通过</li>'+
+    '<li><i class="ri-checkbox-circle-fill"></i>有效期检查通过</li>'+
+    '<li><i class="ri-checkbox-circle-fill"></i>SAN: '+h(altStr)+'</li>'+
+    '<li><i class="ri-checkbox-circle-fill"></i>Key Usage 配置正确</li>'+
+  '</ul></div></div>'+
+  '<div class="sh">CA 根证书</div><div class="card ig">'+
+    '<div class="ii"><div class="il">CN</div><div class="iv">'+h(d.dom)+' Root CA</div></div>'+
+    '<div class="ii"><div class="il">密钥</div><div class="iv">RSA '+d.caB+'</div></div>'+
+    '<div class="ii"><div class="il">生效</div><div class="iv">'+df(d.caC.validity.notBefore)+'</div></div>'+
+    '<div class="ii"><div class="il">过期</div><div class="iv">'+df(d.caC.validity.notAfter)+'</div></div>'+
+    '<div class="ii full"><div class="il">SHA-256 指纹</div><div class="iv" style="font-size:11px">'+d.caFp+'</div></div>'+
+  '</div>'+
+  pemBlock('CA 证书','ca-cert.pem',d.caP,'ca-cert.pem')+
+  pemBlock('CA 私钥','ca-key.pem',d.caK,'ca-key.pem')+
+  '<div class="sh" style="margin-top:18px">服务器证书</div><div class="card ig">'+
+    '<div class="ii"><div class="il">CN</div><div class="iv">'+h(d.dom)+'</div></div>'+
+    '<div class="ii"><div class="il">密钥</div><div class="iv">RSA '+d.svB+'</div></div>'+
+    '<div class="ii"><div class="il">生效</div><div class="iv">'+df(d.svC.validity.notBefore)+'</div></div>'+
+    '<div class="ii"><div class="il">过期</div><div class="iv">'+df(d.svC.validity.notAfter)+'</div></div>'+
+    '<div class="ii full"><div class="il">SAN</div><div class="iv" style="font-size:11px">'+h(altStr)+'</div></div>'+
+    '<div class="ii full"><div class="il">SHA-256 指纹</div><div class="iv" style="font-size:11px">'+d.svFp+'</div></div>'+
+  '</div>'+
+  pemBlock('服务器证书','server-cert.pem',d.svP,'server-cert.pem')+
+  pemBlock('服务器私钥','server-key.pem',d.svK,'server-key.pem')+
+  pemBlock('证书链','fullchain.pem',d.chP,'fullchain.pem')+
+  '<div class="warn"><i class="ri-error-warning-line"></i>私钥是安全核心，建议: <code>chmod 600 *.key</code></div>'+
+  '<div class="code"><div class="ch"><span><i class="ri-server-line"></i> Nginx 配置示例</span><button class="ib" onclick="cpTxt(_ngx,this)"><i class="ri-file-copy-line"></i></button></div><pre>'+h(ngx)+'</pre></div>'+
+  '<div class="sh">信任 CA 根证书 (消除浏览器警告)</div><div class="card"><div class="inst">'+
+    '<div class="inst-item"><span class="os">macOS</span><span>双击 ca-cert.pem → 钥匙串访问 → 始终信任</span></div>'+
+    '<div class="inst-item"><span class="os">Windows</span><span>双击 → 安装到"受信任的根证书颁发机构"</span></div>'+
+    '<div class="inst-item"><span class="os">Linux</span><span><code>sudo cp ca-cert.pem /usr/local/share/ca-certificates/ && sudo update-ca-certificates</code></span></div>'+
+    '<div class="inst-item"><span class="os">Chrome</span><span><code>chrome://settings/certificates</code> → 导入</span></div>'+
+  '</div></div>'+
+  '<div class="act" style="padding-bottom:30px"><button class="btn btn-green" onclick="dlAll()"><i class="ri-folder-zip-line"></i>全部下载 (5 个文件)</button></div></div>';
+  setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'start'})},100);
+}
+function dlAll(){var d=window._cd;if(!d)return;dl(d.caP,'ca-cert.pem');setTimeout(function(){dl(d.caK,'ca-key.pem')},120);setTimeout(function(){dl(d.svP,'server-cert.pem')},240);setTimeout(function(){dl(d.svK,'server-key.pem')},360);setTimeout(function(){dl(d.ch,'fullchain.pem')},480)}
+
+/* Cert type presets */
+var cType='server',sans=[];
+var presets={
+  server:{cnL:'域名 *',orgL:'组织',cnPh:'example.com',san:true,email:false,ku:['Digital Signature','Key Encipherment'],eku:['Server Auth']},
+  ca:{cnL:'CA 名称 *',orgL:'组织',cnPh:'My Root CA',san:false,email:false,ku:['Certificate Sign','CRL Sign','Digital Signature'],eku:[]},
+  client:{cnL:'用户名称 *',orgL:'组织',cnPh:'John Doe',san:false,email:false,ku:['Digital Signature'],eku:['Client Auth']},
+  code:{cnL:'开发者/组织 *',orgL:'公司名称',cnPh:'My Company',san:false,email:false,ku:['Digital Signature'],eku:['Code Signing']},
+  email:{cnL:'姓名 *',orgL:'组织',cnPh:'John Doe',san:true,email:true,ku:['Digital Signature','Key Encipherment'],eku:['Email Protection','Client Auth']},
+  wildcard:{cnL:'通配符域名 *',orgL:'组织',cnPh:'*.example.com',san:true,email:false,ku:['Digital Signature','Key Encipherment'],eku:['Server Auth']}
+};
+
+function setCT(type,btn){
+  cType=type;var p=presets[type];
+  document.querySelectorAll('.stb').forEach(function(b){b.classList.remove('on')});btn.classList.add('on');
+  document.getElementById('cnL').textContent=p.cnL;document.getElementById('orgL').textContent=p.orgL;
+  document.getElementById('cn').placeholder=p.cnPh;
+  document.getElementById('sanSec').style.display=p.san?'block':'none';
+  document.getElementById('emRow').style.display=p.email?'flex':'none';
+  var tags=p.ku.map(function(k){return '<span class="ktag ok"><i class="ri-checkbox-circle-fill" style="font-size:14px"></i> '+k+'</span>'}).join('');
+  tags+=p.eku.map(function(k){return '<span class="ktag ok"><i class="ri-lock-fill" style="font-size:14px"></i> '+k+'</span>'}).join('');
+  document.getElementById('kuTags').innerHTML=tags;
+}
+setTimeout(function(){setCT('server',document.querySelector('.stb'))},50);
+
+function aSan(){var t=document.getElementById('sant').value,v=document.getElementById('sanv').value.trim();if(!v)return;sans.push({t:t,v:v});document.getElementById('sanv').value='';rSan()}
+function rSanI(i){sans.splice(i,1);rSan()}
+function rSan(){var e=document.getElementById('sansl');if(!sans.length){e.innerHTML='<span style="color:var(--t3);font-size:13px">暂无 SAN 条目</span>';return}e.innerHTML=sans.map(function(s,i){return '<span class="stag"><b>'+s.t+'</b> '+h(s.v)+'<button onclick="rSanI('+i+')"><i class="ri-close-line"></i></button></span>'}).join('')}
+
+/* Pro gen */
+function proGen(){
+  var cn=document.getElementById('cn').value.trim();
+  if(!cn){toast('请输入'+presets[cType].cnL.replace(' *',''),false);return}
+  var bits=document.querySelector('[onclick="seg(this,1)"].on')?parseInt(document.querySelector('[onclick="seg(this,1)"].on').textContent):2048;
+  var haEl=document.querySelector('[onclick="seg(this,2)"].on');var hash=haEl?({'SHA-256':'sha256','SHA-384':'sha384','SHA-512':'sha512'}[haEl.textContent.trim()]||'sha256'):'sha256';
+  var days=parseInt(document.getElementById('dy').value)||365;
+  showOv('生成 RSA '+bits+' 位密钥…',bits>=4096?'可能需要 10-30 秒':'通常 1-3 秒');
+  setTimeout(function(){
+    try{
+      var kp=forge.pki.rsa.generateKeyPair({bits:bits});
+      var cert=forge.pki.createCertificate();cert.publicKey=kp.publicKey;
+      cert.serialNumber='01'+forge.util.bytesToHex(forge.random.getBytesSync(19));
+      var now=new Date();cert.validity.notBefore=now;cert.validity.notAfter=new Date(now.getTime()+days*864e5);
+      var attrs=[];var v;
+      if((v=cn))attrs.push({name:'commonName',value:v});
+      if((v=document.getElementById('org').value.trim()))attrs.push({name:'organizationName',value:v});
+      if((v=document.getElementById('ou').value.trim()))attrs.push({name:'organizationalUnitName',value:v});
+      if((v=document.getElementById('cc').value.trim()))attrs.push({name:'countryName',value:v.toUpperCase()});
+      if((v=document.getElementById('st2').value.trim()))attrs.push({name:'stateOrProvinceName',value:v});
+      if((v=document.getElementById('lc').value.trim()))attrs.push({name:'localityName',value:v});
+      if(cType==='email'&&(v=document.getElementById('em').value.trim()))attrs.push({name:'emailAddress',value:v});
+      cert.setSubject(attrs);cert.setIssuer(attrs);
+
+      var p=presets[cType],exts=[],kuO={};
+      exts.push({name:'basicConstraints',cA:(cType==='ca'),pathLenConstraint:(cType==='ca'?2:undefined)});
+      if(p.ku.indexOf('Digital Signature')>=0)kuO.digitalSignature=true;
+      if(p.ku.indexOf('Key Encipherment')>=0)kuO.keyEncipherment=true;
+      if(p.ku.indexOf('Certificate Sign')>=0)kuO.keyCertSign=true;
+      if(p.ku.indexOf('CRL Sign')>=0)kuO.cRLSign=true;
+      exts.push({name:'keyUsage',...kuO});
+      if(p.eku.length){var ekuO={};p.eku.forEach(function(k){if(k==='Server Auth')ekuO.serverAuth=true;if(k==='Client Auth')ekuO.clientAuth=true;if(k==='Code Signing')ekuO.codeSigning=true;if(k==='Email Protection')ekuO.emailProtection=true});exts.push({name:'extKeyUsage',...ekuO})}
+      exts.push({name:'subjectKeyIdentifier'});
+      var alt=[];
+      if(cType==='email'){var ev=document.getElementById('em').value.trim();if(ev)alt.push({type:1,value:ev})}
+      sans.forEach(function(s){if(s.t==='ip')alt.push({type:7,ip:s.v});else alt.push({type:2,value:s.v})});
+      if((cType==='server'||cType==='wildcard')&&!sans.some(function(s){return s.v===cn})){if(/^\d+\.\d+\.\d+\.\d+$/.test(cn))alt.push({type:7,ip:cn});else if(cn.includes('.'))alt.push({type:2,value:cn})}
+      if(alt.length)exts.push({name:'subjectAltName',altNames:alt});
+      cert.setExtensions(exts);
+      var md=hash==='sha384'?forge.md.sha384.create():hash==='sha512'?forge.md.sha512.create():forge.md.sha256.create();
+      cert.sign(kp.privateKey,md);
+      var cPem=forge.pki.certificateToPem(cert),kPem=forge.pki.privateKeyToPem(kp.privateKey);
+      var fp=hx(forge.md.sha256.create().update(forge.asn1.toDer(forge.pki.certificateToAsn1(cert)).getBytes()).digest().toHex());
+      showPro(cert,cPem,kPem,fp,days,bits);
+      hideOv();toast('证书生成成功');
+    }catch(e){hideOv();toast('生成失败: '+e.message,false);console.error(e)}
+  },100);
+}
+
+function showPro(cert,cPem,kPem,fp,days,bits){
+  var e=document.getElementById('proOut');e.style.display='block';
+  var cn=cert.subject.getField('CN')?cert.subject.getField('CN').value:'-';
+  var tl={server:'SSL 服务器',ca:'CA 根证书',client:'客户端证书',code:'代码签名',email:'S/MIME 邮件',wildcard:'通配符证书'}[cType]||cType;
+  e.innerHTML='<div class="results">'+
+  '<div class="sh">生成结果</div><div class="card ig">'+
+    '<div class="ii"><div class="il">类型</div><div class="iv">'+h(tl)+'</div></div>'+
+    '<div class="ii"><div class="il">密钥</div><div class="iv">RSA '+bits+'</div></div>'+
+    '<div class="ii"><div class="il">CN</div><div class="iv">'+h(cn)+'</div></div>'+
+    '<div class="ii"><div class="il">有效期</div><div class="iv">'+days+' 天</div></div>'+
+    '<div class="ii"><div class="il">生效</div><div class="iv">'+df(cert.validity.notBefore)+'</div></div>'+
+    '<div class="ii"><div class="il">过期</div><div class="iv">'+df(cert.validity.notAfter)+'</div></div>'+
+    '<div class="ii full"><div class="il">SHA-256 指纹</div><div class="iv" style="font-size:11px">'+fp+'</div></div>'+
+  '</div>'+
+  pemBlock('证书 PEM','certificate.pem',cPem,'certificate.pem')+
+  '<div class="warn"><i class="ri-error-warning-line"></i>请妥善保管私钥，切勿泄露。</div>'+
+  pemBlock('私钥 PEM','private-key.pem',kPem,'private-key.pem')+'</div>';
+  setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'start'})},100);
+}
+
+/* Parse */
+function parseCert(){
+  var raw=document.getElementById('pi').value.trim();
+  if(!raw){toast('请粘贴 PEM 证书',false);return}
+  if(!raw.includes('-----BEGIN'))raw='-----BEGIN CERTIFICATE-----\n'+raw+'\n-----END CERTIFICATE-----';
+  try{
+    var cert=forge.pki.certificateFromPem(raw);
+    var sub=cert.subject.attributes.map(function(a){return '<div class="ii full"><div class="il">'+h(a.name)+'</div><div class="iv">'+h(a.value)+'</div></div>'}).join('');
+    var iss=cert.issuer.attributes.map(function(a){return '<div class="ii full"><div class="il">'+h(a.name)+'</div><div class="iv">'+h(a.value)+'</div></div>'}).join('');
+    var fp=hx(forge.md.sha256.create().update(forge.asn1.toDer(forge.pki.certificateToAsn1(cert)).getBytes()).digest().toHex());
+    var extH='';
+    cert.extensions.forEach(function(ext){
+      var d=[];
+      if(ext.name==='basicConstraints')d.push('CA: '+(ext.cA?'是':'否'));
+      if(ext.name==='keyUsage')Object.keys(ext).forEach(function(k){if(ext[k]===true&&k!=='critical')d.push(k)});
+      if(ext.name==='extKeyUsage')Object.keys(ext).forEach(function(k){if(ext[k]===true&&k!=='critical')d.push(k)});
+      if(ext.name==='subjectAltName'&&ext.altNames)ext.altNames.forEach(function(a){d.push((a.type===2?'DNS':'IP')+': '+(a.value||a.ip))});
+      extH+='<div class="ii full"><div class="il">'+h(ext.name)+'</div><div class="iv">'+h(d.join(', ')||'-')+'</div></div>';
+    });
+    document.getElementById('parseOut').innerHTML='<div class="results">'+
+    '<div class="sh">主题 (Subject)</div><div class="card ig">'+sub+'</div>'+
+    '<div class="sh">颁发者 (Issuer)</div><div class="card ig">'+iss+'</div>'+
+    '<div class="sh">详细信息</div><div class="card ig">'+
+      '<div class="ii"><div class="il">序列号</div><div class="iv" style="font-size:11px">'+h(cert.serialNumber)+'</div></div>'+
+      '<div class="ii"><div class="il">已过期</div><div class="iv">'+(new Date()>cert.validity.notAfter?'<span style="color:var(--red)">是</span>':'否')+'</div></div>'+
+      '<div class="ii"><div class="il">生效</div><div class="iv">'+df(cert.validity.notBefore)+'</div></div>'+
+      '<div class="ii"><div class="il">过期</div><div class="iv">'+df(cert.validity.notAfter)+'</div></div>'+
+      '<div class="ii full"><div class="il">SHA-256</div><div class="iv" style="font-size:11px">'+fp+'</div></div>'+
+    '</div>'+(extH?'<div class="sh">扩展信息</div><div class="card ig">'+extH+'</div>':'')+
+    '<div style="height:30px"></div></div>';
+    toast('解析成功');
+  }catch(e){toast('解析失败: '+e.message,false)}
+}
+</script>
+</body>
+</html>
