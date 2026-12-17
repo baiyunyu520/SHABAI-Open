@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff">
+<title>白城云 · HTML 托管</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f8;color:#171717;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(920px,calc(100% - 32px));margin:48px auto}.head{margin-bottom:24px}.head small{color:#777}.head h1{font-size:28px;margin:4px 0}.site{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;background:white;border:1px solid #e7e7e7;border-radius:16px;margin:12px 0}.site p{margin:4px 0 0;color:#777;font-size:13px}.tag{font-size:12px;color:#16834e;background:#eaf7ef;padding:4px 9px;border-radius:20px}.tag.off{color:#b42318;background:#fff0ef}a{color:inherit;text-decoration:none}.open{background:#111;color:white;padding:9px 14px;border-radius:10px;white-space:nowrap}.muted{color:#777;font-size:13px}.error{padding:28px;background:white;border:1px solid #eee;border-radius:16px}iframe{display:block;width:100%;height:100vh;border:0;background:white}body.viewer{background:white}
+</style>
+</head>
+<body>
+<main id="app"><div class="head"><small>BAICHEN CLOUD / STATIC HOSTING</small><h1>白城云 · HTML 托管</h1><div class="muted">正在读取网站控制配置…</div></div></main>
+<script>
+(async function(){
+ const app=document.getElementById('app');
+ const params=new URLSearchParams(location.search);
+ const id=params.get('site');
+ const safePath=p=>typeof p==='string'&&p.startsWith('users/')&&!p.split('/').includes('..')&&!p.startsWith('/')&&!p.includes('\\');
+ try{
+  const res=await fetch('./control.json?_'+Date.now(),{cache:'no-store'});
+  if(!res.ok)throw new Error('控制配置读取失败（HTTP '+res.status+'）');
+  const cfg=await res.json();
+  if(id){
+   const site=cfg.sites&&cfg.sites[id];
+   if(!site||!site.enabled){app.innerHTML='<section class="error"><h2>网站暂不可用</h2><p>该网站不存在或已被管理员关闭。</p><a href="./">返回白城云</a></section>';return;}
+   if(!safePath(site.entry))throw new Error('控制配置中的入口路径不安全');
+   const page=await fetch('./'+site.entry+'?_'+Date.now(),{cache:'no-store'});
+   if(!page.ok)throw new Error('网页文件不存在（HTTP '+page.status+'）');
+   const html=await page.text();
+   const base=new URL('./'+site.entry,location.href).href.replace(/[^/]*$/,'');
+   const doc=html.includes('<head')?html.replace(/<head([^>]*)>/i,'<head$1><base href="'+base+'">'):('<base href="'+base+'">'+html);
+   document.title=site.name||'白城云托管页面';
+   document.body.className='viewer';
+   document.body.innerHTML='<iframe id="site-frame" title="'+String(site.name||id).replace(/[&<>"']/g,'')+'" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>';
+   document.getElementById('site-frame').srcdoc=doc;
+   return;
+  }
+  const sites=Object.entries(cfg.sites||{});
+  app.innerHTML='<div class="head"><small>BAICHEN CLOUD / STATIC HOSTING</small><h1>白城云 · HTML 托管</h1><div class="muted">由 control.json 控制网站入口和启停状态</div></div>'+
+   (sites.length?sites.map(([key,s])=>'<section class="site"><div><strong>'+String(s.name||key).replace(/[&<>"']/g,'')+'</strong><p>站点 ID：'+key+' · '+(s.enabled?'已启用':'已关闭')+'</p></div><span class="tag '+(s.enabled?'':'off')+'">'+(s.enabled?'运行中':'已关闭')+'</span><a class="open" href="?site='+encodeURIComponent(key)+'">打开网页</a></section>').join(''):'<section class="error">暂无已配置的网站。</section>')+
+   '<p class="muted">提示：这是白城云静态托管演示版。新增文件和修改控制配置需要提交到仓库。</p>';
+ }catch(e){app.innerHTML='<section class="error"><h2>加载失败</h2><p>'+String(e.message||e).replace(/[&<>"']/g,'')+'</p><p class="muted">请确认 control.json 已随托管版本发布。</p></section>';}
+})();
+</script>
+</body>
+</html>
