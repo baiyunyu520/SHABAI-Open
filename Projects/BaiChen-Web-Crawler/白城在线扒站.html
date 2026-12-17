@@ -1,0 +1,3979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Web UI Analyzer · 扒站助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+  :root {
+    --md-surface: #ffffff;
+    --md-surface-container-low: #f7f8fa;
+    --md-surface-container: #f1f3f6;
+    --md-surface-container-high: #eaedf1;
+    --md-on-surface: #1a1c1e;
+    --md-on-surface-variant: #44474a;
+    --md-outline: #c4c6ca;
+    --md-outline-variant: #e2e4e8;
+    --md-primary: #0b57d0;
+    --md-on-primary: #ffffff;
+    --md-primary-container: #d3e3fd;
+    --md-on-primary-container: #041e49;
+    --md-tertiary: #146c2e;
+    --md-tertiary-container: #c4eed0;
+    --md-on-tertiary-container: #072711;
+    --md-error: #b3261e;
+    --md-error-container: #f9dedc;
+    --md-on-error-container: #410e0b;
+    --md-warning-container: #fff1d6;
+    --md-on-warning-container: #4a3200;
+    --md-shape-xs: 4px;
+    --md-shape-sm: 8px;
+    --md-shape-md: 12px;
+    --md-shape-lg: 16px;
+    --md-shape-xl: 28px;
+    --md-shape-full: 999px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.6);
+    --glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    --nuke-1: #ff3b30;
+    --nuke-2: #ff9500;
+    --nuke-glow: rgba(255, 59, 48, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Google Sans', 'Roboto', system-ui, -apple-system, sans-serif;
+    background: var(--md-surface-container-low);
+    background-image:
+      radial-gradient(circle at 0% 0%, rgba(11, 87, 208, 0.06) 0%, transparent 50%),
+      radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+    background-attachment: fixed;
+    color: var(--md-on-surface);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .material-symbols-rounded {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-size: 20px;
+    user-select: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .topbar {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--md-outline-variant);
+    padding: 0 24px;
+    padding-top: var(--safe-top);
+    height: calc(64px + var(--safe-top));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar .logo {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--md-primary);
+    flex-shrink: 0;
+  }
+  .topbar .logo .material-symbols-rounded { font-size: 26px; font-variation-settings: 'FILL' 1; }
+  .topbar h1 { font-size: 16px; font-weight: 500; letter-spacing: .1px; white-space: nowrap; }
+  .topbar .subtitle {
+    font-size: 12px; color: var(--md-on-surface-variant);
+    padding-left: 12px; margin-left: 4px;
+    border-left: 1px solid var(--md-outline-variant);
+    white-space: nowrap;
+  }
+  .topbar .divider { flex: 1; }
+
+  .btn-nuke {
+    position: relative;
+    background: linear-gradient(135deg, var(--nuke-1) 0%, var(--nuke-2) 100%);
+    color: #fff;
+    border: none;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--md-shape-full);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 20px var(--nuke-glow), 0 4px 12px rgba(255, 59, 48, 0.3);
+    transition: all .2s;
+    white-space: nowrap;
+    overflow: hidden;
+    animation: nukePulse 2s ease-in-out infinite;
+  }
+  .btn-nuke::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transform: translateX(-100%);
+    animation: nukeShine 3s ease-in-out infinite;
+  }
+  .btn-nuke:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px var(--nuke-glow), 0 6px 20px rgba(255, 59, 48, 0.4);
+  }
+  .btn-nuke:disabled {
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface-variant);
+    box-shadow: none;
+    animation: none;
+    cursor: not-allowed;
+  }
+  .btn-nuke:disabled::before { display: none; }
+  .btn-nuke .material-symbols-rounded { font-size: 20px; font-variation-settings: 'FILL' 1; }
+  .btn-nuke .quota {
+    background: rgba(0, 0, 0, 0.25);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  @keyframes nukePulse {
+    0%, 100% { box-shadow: 0 0 20px var(--nuke-glow), 0 4px 12px rgba(255, 59, 48, 0.3); }
+    50% { box-shadow: 0 0 30px var(--nuke-glow), 0 4px 16px rgba(255, 59, 48, 0.5); }
+  }
+  @keyframes nukeShine {
+    0%, 60% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+
+  .super-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--nuke-1), var(--nuke-2));
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: var(--md-shape-full);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    animation: nukePulse 1.5s ease-in-out infinite;
+  }
+  .super-badge.show { display: inline-flex; }
+  .super-badge .dot {
+    width: 6px; height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    animation: blink 1s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .btn-text {
+    background: transparent;
+    color: var(--md-primary);
+    border: none;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--md-shape-full);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background .12s;
+    white-space: nowrap;
+  }
+  .btn-text:hover { background: var(--md-primary-container); }
+  .btn-text:disabled { color: var(--md-on-surface-variant); opacity: .5; cursor: not-allowed; background: transparent; }
+
+  .btn-outlined {
+    background: transparent;
+    color: var(--md-primary);
+    border: 1px solid var(--md-outline);
+    height: 40px;
+    padding: 0 20px;
+    border-radius: var(--md-shape-full);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+    white-space: nowrap;
+  }
+  .btn-outlined:hover:not(:disabled) { background: var(--md-primary-container); border-color: var(--md-primary); }
+  .btn-outlined:disabled { opacity: .5; cursor: not-allowed; }
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 24px 140px;
+  }
+
+  .url-field {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--md-outline);
+    border-radius: var(--md-shape-full);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px 0 20px;
+    gap: 8px;
+    transition: border-color .15s, box-shadow .15s;
+    margin-bottom: 20px;
+    box-shadow: var(--glass-shadow);
+  }
+  .url-field:focus-within {
+    border-color: var(--md-primary);
+    box-shadow: 0 0 0 1px var(--md-primary), var(--glass-shadow);
+  }
+  .url-field > .material-symbols-rounded { color: var(--md-on-surface-variant); flex-shrink: 0; }
+  .url-field input {
+    flex: 1;
+    border: none; outline: none; background: transparent;
+    font-family: inherit; font-size: 15px; color: var(--md-on-surface);
+    height: 100%;
+    min-width: 0;
+  }
+  .url-field input::placeholder { color: var(--md-on-surface-variant); }
+
+  .btn-filled {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    border: none;
+    height: 44px;
+    padding: 0 24px;
+    border-radius: var(--md-shape-full);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: box-shadow .15s, background .15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-filled:hover:not(:disabled) { box-shadow: 0 1px 3px rgba(0,0,0,.15); background: #0a4fbd; }
+  .btn-filled:disabled { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); cursor: not-allowed; }
+
+  .config-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-shape-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--glass-shadow);
+  }
+  .config-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  .config-title .material-symbols-rounded { color: var(--md-primary); }
+  .config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .config-item { display: flex; flex-direction: column; gap: 6px; }
+  .config-item label { font-size: 12px; color: var(--md-on-surface-variant); font-weight: 500; }
+  .config-item select, .config-item input[type="number"], .config-item input[type="text"] {
+    background: var(--md-surface);
+    border: 1px solid var(--md-outline);
+    border-radius: var(--md-shape-sm);
+    height: 40px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--md-on-surface);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .config-item input[type="text"] {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 13px;
+  }
+  .config-item select:focus, .config-item input:focus { border-color: var(--md-primary); }
+  .config-item .hint { font-size: 11px; color: var(--md-on-surface-variant); }
+
+  .stats-bar {
+    display: none;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    animation: fadeUp .3s ease;
+  }
+  .stats-bar.show { display: flex; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid var(--md-outline-variant);
+    padding: 8px 14px;
+    border-radius: var(--md-shape-full);
+    font-size: 13px;
+    color: var(--md-on-surface);
+    font-weight: 500;
+    box-shadow: var(--glass-shadow);
+  }
+  .stat-chip .material-symbols-rounded { font-size: 16px; color: var(--md-primary); }
+  .stat-chip .num { color: var(--md-on-surface-variant); font-weight: 400; margin-left: 2px; }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  .card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-shape-lg);
+    padding: 20px;
+    box-shadow: var(--glass-shadow);
+  }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .card-head .material-symbols-rounded { color: var(--md-primary); }
+  .card-head h2 { font-size: 15px; font-weight: 500; letter-spacing: .1px; }
+  .card-head .count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--md-on-surface-variant);
+    background: var(--md-surface-container);
+    padding: 3px 10px;
+    border-radius: var(--md-shape-full);
+    font-weight: 500;
+  }
+  .card-sub { font-size: 12px; color: var(--md-on-surface-variant); margin-bottom: 14px; }
+
+  .tree { list-style: none; }
+  .tree li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--md-shape-sm);
+    cursor: pointer;
+    transition: background .12s;
+    font-size: 14px;
+    user-select: none;
+    color: var(--md-on-surface);
+    position: relative;
+  }
+  .tree li:hover { background: rgba(255,255,255,0.5); }
+  .tree li .material-symbols-rounded { font-size: 18px; color: var(--md-on-surface-variant); }
+  .tree li.leaf { padding-left: 42px; font-size: 13px; color: var(--md-on-surface-variant); }
+  .tree li.leaf::before {
+    content: '';
+    position: absolute;
+    left: 22px; top: 50%;
+    width: 10px; height: 1px;
+    background: var(--md-outline-variant);
+  }
+
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 2px solid var(--md-on-surface-variant);
+    border-radius: var(--md-shape-xs);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background .12s, border-color .12s;
+    position: relative;
+  }
+  .tree li input { display: none; }
+  .tree li input:checked + .checkbox { background: var(--md-primary); border-color: var(--md-primary); }
+  .tree li input:checked + .checkbox::after {
+    content: '';
+    width: 5px; height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .tree li input:disabled + .checkbox { opacity: .4; }
+
+  .status-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-shape-lg);
+    padding: 20px;
+    margin-top: 16px;
+    box-shadow: var(--glass-shadow);
+  }
+  .status-row { display: flex; align-items: center; gap: 16px; }
+  .status-row .material-symbols-rounded { color: var(--md-primary); flex-shrink: 0; }
+  .status-text { font-size: 13px; font-weight: 500; min-width: 100px; }
+  .status-text.idle { color: var(--md-on-surface-variant); }
+  .status-text.done { color: var(--md-tertiary); }
+  .status-text.error { color: var(--md-error); }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--md-surface-container-high);
+    border-radius: var(--md-shape-full);
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0;
+    background: var(--md-primary);
+    border-radius: var(--md-shape-full);
+    transition: width .25s cubic-bezier(.2,0,0,1);
+  }
+
+  .export-section {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-shape-lg);
+    padding: 20px;
+    margin-top: 16px;
+    box-shadow: var(--glass-shadow);
+    display: none;
+    animation: fadeUp .3s ease;
+  }
+  .export-section.show { display: block; }
+  .export-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .export-head .icon-wrap {
+    width: 44px; height: 44px;
+    background: var(--md-primary-container);
+    border-radius: var(--md-shape-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .export-head .icon-wrap .material-symbols-rounded {
+    font-size: 24px;
+    color: var(--md-on-primary-container);
+    font-variation-settings: 'FILL' 1;
+  }
+  .export-head .info { flex: 1; min-width: 0; }
+  .export-head .info h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--md-on-surface);
+    margin-bottom: 2px;
+  }
+  .export-head .info .meta {
+    font-size: 12px;
+    color: var(--md-on-surface-variant);
+    font-family: 'Roboto Mono', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .export-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .export-actions .btn-filled { flex: 1; min-width: 140px; justify-content: center; }
+  .export-actions .btn-outlined { flex: 1; min-width: 120px; justify-content: center; }
+
+  /* ===== 队列 (修复版) ===== */
+  .queue-panel {
+    position: fixed;
+    left: 24px;
+    bottom: calc(24px + var(--safe-bottom));
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    max-height: 60vh;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--md-shape-lg);
+    box-shadow: 0 12px 32px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.06);
+    display: flex;
+    flex-direction: column;
+    z-index: 200;
+    transform: translateY(20px) scale(.96);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .3s cubic-bezier(.2,0,0,1), opacity .25s;
+  }
+  .queue-panel.show { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+  .queue-panel.collapsed { max-height: 56px; overflow: hidden; }
+  .queue-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--md-outline-variant);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .queue-head .material-symbols-rounded { color: var(--md-primary); }
+  .queue-head .title { font-size: 14px; font-weight: 500; flex: 1; }
+  .queue-head .queue-summary { font-size: 12px; color: var(--md-on-surface-variant); }
+  .queue-head .collapse-btn {
+    width: 28px; height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+    border-radius: var(--md-shape-full);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .2s, background .12s;
+  }
+  .queue-head .collapse-btn:hover { background: rgba(0,0,0,.05); }
+  .queue-panel.collapsed .collapse-btn { transform: rotate(180deg); }
+
+  .queue-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    position: relative;
+    min-height: 120px;
+  }
+  .queue-list::-webkit-scrollbar { width: 6px; }
+  .queue-list::-webkit-scrollbar-thumb { background: var(--md-outline); border-radius: 6px; }
+
+  .queue-inner {
+    position: relative;
+    width: 100%;
+  }
+
+  .queue-item {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    border-radius: var(--md-shape-sm);
+    font-size: 12px;
+    transition: background .12s;
+  }
+  .queue-item:hover { background: rgba(255,255,255,0.6); }
+  .queue-item .q-icon {
+    width: 24px; height: 24px;
+    border-radius: var(--md-shape-xs);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .queue-item .q-icon .material-symbols-rounded { font-size: 14px; }
+  .queue-item.pending .q-icon { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+  .queue-item.loading .q-icon { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .queue-item.done .q-icon { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+  .queue-item.fail .q-icon { background: var(--md-error-container); color: var(--md-on-error-container); }
+  .queue-item.loading .q-icon .material-symbols-rounded { animation: spin 1.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .queue-item .q-info { flex: 1; min-width: 0; }
+  .queue-item .q-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .queue-item .q-meta {
+    font-size: 10px;
+    color: var(--md-on-surface-variant);
+    display: flex;
+    gap: 8px;
+    line-height: 1.2;
+  }
+  .queue-item .q-status {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: var(--md-shape-full);
+    flex-shrink: 0;
+  }
+  .queue-item.pending .q-status { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+  .queue-item.loading .q-status { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .queue-item.done .q-status { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+  .queue-item.fail .q-status { background: var(--md-error-container); color: var(--md-on-error-container); }
+
+  .queue-item .q-help {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--md-error-container);
+    color: var(--md-on-error-container);
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .12s;
+  }
+  .queue-item .q-help:hover { transform: scale(1.15); }
+
+  .remote-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-shape-lg);
+    padding: 20px;
+    margin-top: 16px;
+    display: none;
+    box-shadow: var(--glass-shadow);
+  }
+  .remote-card.show { display: block; animation: fadeUp .3s ease; }
+  .remote-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+  .remote-head .material-symbols-rounded { color: var(--md-primary); }
+  .remote-head h2 { font-size: 15px; font-weight: 500; }
+  .remote-head .badge {
+    background: var(--md-warning-container);
+    color: var(--md-on-warning-container);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--md-shape-full);
+  }
+  .remote-head .spacer { flex: 1; }
+  .remote-sub { font-size: 12px; color: var(--md-on-surface-variant); margin-bottom: 16px; }
+  .remote-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  .snackbar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(100px + var(--safe-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(48, 48, 48, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #e8eaed;
+    padding: 14px 20px;
+    border-radius: var(--md-shape-xs);
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 600;
+    max-width: calc(100% - 32px);
+    text-align: center;
+  }
+  .snackbar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .preview-panel {
+    position: fixed;
+    inset: 0;
+    background: var(--md-surface-container-low);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform .4s cubic-bezier(.2,0,0,1);
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+  }
+  .preview-panel.show { transform: translateY(0); }
+
+  .preview-topbar {
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid var(--md-outline-variant);
+    padding: 0 20px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .preview-topbar .material-symbols-rounded { color: var(--md-primary); flex-shrink: 0; }
+  .preview-topbar .title { font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .preview-topbar .url-display {
+    font-size: 12px;
+    color: var(--md-on-surface-variant);
+    background: var(--md-surface-container);
+    padding: 6px 14px;
+    border-radius: var(--md-shape-full);
+    max-width: 320px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: 'Roboto Mono', monospace;
+  }
+  .preview-topbar .spacer { flex: 1; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    border: none;
+    background: transparent;
+    border-radius: var(--md-shape-full);
+    color: var(--md-on-surface-variant);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--md-surface-container); color: var(--md-on-surface); }
+
+  .preview-toolbar {
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid var(--md-outline-variant);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .preview-toolbar::-webkit-scrollbar { display: none; }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--md-surface-container);
+    border-radius: var(--md-shape-full);
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .segmented button {
+    background: transparent;
+    border: none;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--md-shape-full);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--md-on-surface-variant);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .segmented button:hover { color: var(--md-on-surface); }
+  .segmented button.active { background: var(--md-surface); color: var(--md-primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .divider-v { width: 1px; height: 24px; background: var(--md-outline-variant); margin: 0 4px; flex-shrink: 0; }
+
+  .preview-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    background: var(--md-surface-container);
+    position: relative;
+  }
+
+  .file-tree {
+    width: 240px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-right: 1px solid var(--md-outline-variant);
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding: 12px 8px;
+  }
+  .file-tree.hidden { display: none; }
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--md-shape-sm);
+    font-size: 13px;
+    color: var(--md-on-surface);
+    cursor: pointer;
+    transition: background .12s;
+    font-family: 'Roboto Mono', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-item:hover { background: rgba(255,255,255,0.6); }
+  .file-item.active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .file-item .material-symbols-rounded { font-size: 16px; color: var(--md-primary); flex-shrink: 0; }
+  .file-item.folder {
+    font-weight: 500;
+    color: var(--md-on-surface-variant);
+    cursor: default;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-top: 8px;
+  }
+  .file-item.folder:hover { background: transparent; }
+
+  .file-drawer {
+    display: none;
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-top: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
+    max-height: 55vh;
+    z-index: 20;
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.2,0,0,1);
+    box-shadow: 0 -8px 24px rgba(0,0,0,.08);
+  }
+  .file-drawer.show { transform: translateY(0); }
+  .file-drawer .drawer-handle { display: flex; justify-content: center; padding: 10px 0 4px; }
+  .file-drawer .drawer-handle::before {
+    content: '';
+    width: 32px; height: 4px;
+    background: var(--md-outline);
+    border-radius: 4px;
+  }
+  .file-drawer .drawer-title {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 20px 10px;
+    color: var(--md-on-surface-variant);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .file-drawer .drawer-body {
+    overflow-y: auto;
+    max-height: calc(55vh - 50px);
+    padding: 0 12px 16px;
+  }
+
+  .preview-content {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  .viewport {
+    background: #fff;
+    border-radius: var(--md-shape-md);
+    box-shadow: 0 4px 16px rgba(0,0,0,.08);
+    overflow: hidden;
+    transition: width .3s cubic-bezier(.2,0,0,1), max-width .3s;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .viewport.desktop { max-width: 100%; max-height: 100%; }
+  .viewport.tablet  { max-width: 768px; }
+  .viewport.mobile  { max-width: 390px; }
+
+  .viewport iframe { width: 100%; height: 100%; border: none; display: block; flex: 1; background: #fff; }
+
+  .code-view {
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: 'Roboto Mono', 'SF Mono', Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    padding: 20px 24px;
+    overflow: auto;
+    white-space: pre;
+    border-radius: var(--md-shape-md);
+    display: none;
+  }
+  .code-view.show { display: block; }
+  .code-view::-webkit-scrollbar { width: 10px; height: 10px; }
+  .code-view::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+  .code-view::-webkit-scrollbar-track { background: #1e293b; }
+
+  .file-toggle-fab {
+    display: none;
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    width: 52px; height: 52px;
+    border-radius: var(--md-shape-lg);
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    border: none;
+    box-shadow: 0 4px 12px rgba(11,87,208,.4);
+    cursor: pointer;
+    z-index: 15;
+    align-items: center;
+    justify-content: center;
+  }
+  .file-toggle-fab .material-symbols-rounded { font-size: 24px; }
+  .file-toggle-fab.show { display: flex; }
+
+  .drawer-backdrop {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.32);
+    z-index: 18;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .drawer-backdrop.show { display: block; opacity: 1; }
+
+  .nuke-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .nuke-modal-backdrop.show { opacity: 1; pointer-events: auto; }
+
+  .nuke-modal {
+    background: #fff;
+    border-radius: 24px;
+    max-width: 480px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.92);
+    transition: transform .3s cubic-bezier(.2,0,0,1);
+    box-shadow: 0 24px 60px rgba(0,0,0,.4), 0 0 60px rgba(255, 59, 48, 0.3);
+    border: 1px solid rgba(255, 59, 48, 0.3);
+    position: relative;
+  }
+  .nuke-modal-backdrop.show .nuke-modal { transform: scale(1); }
+
+  .nuke-modal-header {
+    background: linear-gradient(135deg, var(--nuke-1) 0%, var(--nuke-2) 100%);
+    color: #fff;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .nuke-modal-header .material-symbols-rounded {
+    font-size: 28px;
+    font-variation-settings: 'FILL' 1;
+  }
+  .nuke-modal-header .title { flex: 1; }
+  .nuke-modal-header h2 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .2px;
+  }
+  .nuke-modal-header .sub {
+    font-size: 11px;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+
+  .nuke-modal-body { padding: 20px 24px; }
+
+  .nuke-warning {
+    background: var(--md-error-container);
+    color: var(--md-on-error-container);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .nuke-warning .material-symbols-rounded {
+    font-size: 20px;
+    flex-shrink: 0;
+    color: var(--md-error);
+  }
+  .nuke-warning b { font-weight: 700; }
+
+  .nuke-quota-box {
+    background: linear-gradient(135deg, #fff4e6, #ffe8e3);
+    border: 1px solid rgba(255, 59, 48, 0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .nuke-quota-box .material-symbols-rounded {
+    color: var(--nuke-1);
+    font-size: 28px;
+    font-variation-settings: 'FILL' 1;
+  }
+  .nuke-quota-box .info { flex: 1; }
+  .nuke-quota-box .label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--nuke-1);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .nuke-quota-box .value {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1c1e;
+  }
+  .nuke-quota-box .value .max {
+    color: var(--md-on-surface-variant);
+    font-size: 14px;
+  }
+
+  .nuke-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .nuke-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--md-surface-container-low);
+    border-radius: 12px;
+    font-size: 13px;
+  }
+  .nuke-feature .icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--nuke-1), var(--nuke-2));
+    color: #fff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .nuke-feature .icon .material-symbols-rounded {
+    font-size: 18px;
+    color: #fff;
+    font-variation-settings: 'FILL' 1;
+  }
+  .nuke-feature .info { flex: 1; min-width: 0; }
+  .nuke-feature .info b {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--md-on-surface);
+    margin-bottom: 2px;
+  }
+  .nuke-feature .info span {
+    font-size: 11.5px;
+    color: var(--md-on-surface-variant);
+  }
+
+  .nuke-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #fff8e6;
+    border: 1px solid #f0d68a;
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 16px;
+  }
+  .nuke-checkbox input { display: none; }
+  .nuke-checkbox .box {
+    width: 20px; height: 20px;
+    border: 2px solid #b58a00;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s;
+    margin-top: 1px;
+  }
+  .nuke-checkbox input:checked + .box {
+    background: #b58a00;
+    border-color: #b58a00;
+  }
+  .nuke-checkbox input:checked + .box::after {
+    content: '';
+    width: 5px; height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .nuke-checkbox .text {
+    font-size: 12.5px;
+    color: #6b4a00;
+    line-height: 1.5;
+  }
+  .nuke-checkbox .text b { font-weight: 700; }
+
+  .nuke-modal-footer {
+    padding: 0 24px 20px;
+    display: flex;
+    gap: 10px;
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+  }
+  .nuke-modal-footer .btn-cancel {
+    flex: 1;
+    height: 48px;
+    background: var(--md-surface-container);
+    color: var(--md-on-surface);
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .nuke-modal-footer .btn-cancel:hover { background: var(--md-surface-container-high); }
+  .nuke-modal-footer .btn-launch {
+    flex: 2;
+    height: 48px;
+    background: linear-gradient(135deg, var(--nuke-1), var(--nuke-2));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 16px rgba(255, 59, 48, 0.4);
+    transition: all .15s;
+  }
+  .nuke-modal-footer .btn-launch:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(255, 59, 48, 0.5);
+  }
+  .nuke-modal-footer .btn-launch:disabled {
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface-variant);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  body.super-mode-running::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    border: 2px solid rgba(255, 59, 48, 0.4);
+    box-shadow: inset 0 0 80px rgba(255, 59, 48, 0.15);
+    z-index: 9999;
+    animation: superGlow 2s ease-in-out infinite;
+  }
+  @keyframes superGlow {
+    0%, 100% { box-shadow: inset 0 0 80px rgba(255, 59, 48, 0.15); }
+    50% { box-shadow: inset 0 0 120px rgba(255, 59, 48, 0.3); }
+  }
+
+  .help-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 950;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .help-modal-backdrop.show { display: flex; }
+  .help-modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 460px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.3);
+  }
+  .help-modal h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .help-modal .sub {
+    font-size: 11px;
+    color: var(--md-on-surface-variant);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .help-modal p {
+    font-size: 13.5px;
+    line-height: 1.65;
+    margin-bottom: 12px;
+    color: var(--md-on-surface);
+  }
+  .help-modal p strong { font-weight: 700; }
+  .help-modal pre {
+    background: var(--md-surface-container-low);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    font-family: 'Roboto Mono', monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 12px;
+    color: var(--md-on-surface);
+  }
+  .help-modal .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .help-modal .actions button {
+    flex: 1;
+    height: 44px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .help-modal .actions .primary {
+    background: var(--md-primary);
+    color: #fff;
+  }
+  .help-modal .actions .secondary {
+    background: var(--md-surface-container);
+    color: var(--md-on-surface);
+  }
+
+  .settings-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 960;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .settings-modal-backdrop.show { display: flex; }
+  .settings-modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.3);
+  }
+  .settings-modal h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .settings-modal .sub {
+    font-size: 11px;
+    color: var(--md-on-surface-variant);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .settings-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--md-outline-variant);
+  }
+  .settings-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 12px;
+    padding-bottom: 0;
+  }
+  .settings-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--md-primary);
+    margin-bottom: 12px;
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  .settings-row .info { flex: 1; min-width: 0; }
+  .settings-row .info .title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--md-on-surface);
+  }
+  .settings-row .info .desc {
+    font-size: 12px;
+    color: var(--md-on-surface-variant);
+    margin-top: 2px;
+    line-height: 1.5;
+  }
+  .settings-input {
+    height: 40px;
+    padding: 0 12px;
+    background: var(--md-surface);
+    border: 1px solid var(--md-outline);
+    border-radius: 10px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 13px;
+    color: var(--md-on-surface);
+    outline: none;
+    width: 100%;
+    transition: border-color .15s;
+  }
+  .settings-input:focus { border-color: var(--md-primary); }
+
+  .cache-bar-wrap {
+    background: var(--md-surface-container-low);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .cache-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--md-on-surface-variant);
+    margin-bottom: 8px;
+    font-family: 'Roboto Mono', monospace;
+  }
+  .cache-bar-labels strong {
+    color: var(--md-on-surface);
+    font-weight: 700;
+  }
+  .cache-bar {
+    height: 12px;
+    background: var(--md-surface-container-high);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .cache-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--md-primary), #8b5cf6);
+    border-radius: 6px;
+    transition: width .4s ease;
+  }
+  .cache-bar-fill.warn { background: linear-gradient(90deg, #ff9500, #ff3b30); }
+  .cache-bar-fill.danger { background: linear-gradient(90deg, #ff3b30, #b3261e); }
+
+  .cache-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--md-on-surface-variant);
+    margin-bottom: 12px;
+  }
+  .cache-legend .item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cache-legend .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .cache-legend .dot.used { background: var(--md-primary); }
+  .cache-legend .dot.free { background: var(--md-surface-container-high); }
+
+  .cache-stat {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .cache-stat .item {
+    background: #fff;
+    border: 1px solid var(--md-outline-variant);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .cache-stat .item .v {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--md-primary);
+  }
+  .cache-stat .item .l {
+    font-size: 10.5px;
+    color: var(--md-on-surface-variant);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .cache-warn {
+    background: var(--md-warning-container);
+    color: var(--md-on-warning-container);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin-top: 12px;
+    display: none;
+  }
+  .cache-warn.show { display: block; }
+  .cache-warn.danger {
+    background: var(--md-error-container);
+    color: var(--md-on-error-container);
+  }
+
+  .settings-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .settings-actions button {
+    flex: 1;
+    height: 46px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .12s;
+  }
+  .settings-actions .primary {
+    background: var(--md-primary);
+    color: #fff;
+  }
+  .settings-actions .primary:hover { background: #0a4fbd; }
+  .settings-actions .secondary {
+    background: var(--md-surface-container);
+    color: var(--md-on-surface);
+  }
+  .settings-actions .secondary:hover { background: var(--md-surface-container-high); }
+  .settings-actions .danger {
+    background: var(--md-error-container);
+    color: var(--md-on-error-container);
+  }
+  .settings-actions .danger:hover { background: #f4c7c4; }
+
+  @media (max-width: 820px) {
+    .cards { grid-template-columns: 1fr; }
+    .topbar { padding: 0 12px; padding-top: var(--safe-top); height: calc(60px + var(--safe-top)); gap: 6px; }
+    .topbar .subtitle { display: none; }
+    .topbar h1 { font-size: 14px; }
+    .topbar .btn-text span:not(.material-symbols-rounded) { display: none; }
+    .topbar .btn-outlined span:not(.material-symbols-rounded) { display: none; }
+    .topbar .btn-text, .topbar .btn-outlined { padding: 0 10px; height: 40px; }
+    .btn-nuke { padding: 0 12px; font-size: 11px; height: 40px; }
+    .btn-nuke .btn-label { display: none; }
+    .btn-nuke .quota { padding: 1px 6px; font-size: 10px; }
+    .super-badge { font-size: 10px; padding: 4px 8px; }
+    .page { padding: 20px 16px 120px; }
+    .url-field { height: 52px; padding: 0 5px 0 16px; }
+    .url-field input { font-size: 14px; }
+    .btn-filled { padding: 0 18px; height: 42px; }
+    .btn-filled span:not(.material-symbols-rounded) { display: none; }
+    .btn-filled .material-symbols-rounded { font-size: 22px; }
+    .stat-chip { padding: 6px 12px; font-size: 12px; }
+    .stat-chip .num { font-size: 11px; }
+    .card { padding: 16px; }
+    .status-card { padding: 16px; }
+
+    .queue-panel {
+      left: 16px;
+      right: 16px;
+      width: auto;
+      max-width: none;
+      bottom: calc(16px + var(--safe-bottom));
+      max-height: 50vh;
+    }
+    .export-actions { flex-direction: column; }
+    .export-actions .btn-filled, .export-actions .btn-outlined { width: 100%; }
+    .remote-actions { flex-direction: column; }
+    .remote-actions .btn-filled, .remote-actions .btn-outlined { width: 100%; justify-content: center; }
+
+    .preview-topbar { padding: 0 12px; height: 56px; gap: 8px; }
+    .preview-topbar .title { display: none; }
+    .preview-topbar .url-display {
+      max-width: none;
+      flex: 1;
+      font-size: 11px;
+      padding: 5px 12px;
+      text-align: center;
+    }
+    .preview-toolbar { padding: 8px 12px; gap: 6px; overflow-x: auto; flex-wrap: nowrap; }
+    .segmented button { padding: 0 10px; font-size: 12px; height: 32px; }
+    .segmented button span:not(.material-symbols-rounded) { display: none; }
+    .segmented button .material-symbols-rounded { font-size: 18px; }
+    .segmented button.active span:not(.material-symbols-rounded) { display: inline; }
+    .preview-content { padding: 8px; }
+    .viewport { border-radius: var(--md-shape-sm); }
+    .viewport.tablet { max-width: 100%; }
+    .viewport.mobile { max-width: 100%; }
+    .file-tree { display: none !important; }
+    .file-toggle-fab { display: none; }
+
+    .nuke-modal-body { padding: 16px; }
+    .nuke-modal-footer { padding: 0 16px 16px; }
+    .nuke-modal-header { padding: 16px; }
+
+    .settings-modal { padding: 18px; max-height: 92vh; }
+    .cache-stat { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 820px) {
+    .preview-body.source-mode .file-toggle-fab.show { display: flex; }
+    .preview-body.source-mode .file-drawer { display: block; }
+    .preview-body.source-mode .preview-content { padding: 8px; }
+    .preview-body.source-mode .code-view { border-radius: var(--md-shape-sm); padding: 14px; font-size: 11px; }
+  }
+
+  @media (max-width: 820px) {
+    html, body {
+      background: #f7f8fa;
+      background-image: none;
+    }
+    .topbar,
+    .url-field,
+    .config-panel,
+    .stat-chip,
+    .card,
+    .status-card,
+    .export-section,
+    .queue-panel,
+    .remote-card,
+    .preview-topbar,
+    .preview-toolbar,
+    .file-tree,
+    .file-drawer {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+    }
+    .btn-nuke { animation: none !important; box-shadow: 0 2px 8px rgba(255,59,48,.25) !important; }
+    .btn-nuke::before { display: none !important; }
+    .super-badge { animation: none !important; }
+    .super-badge .dot { animation: none !important; }
+    body.super-mode-running::after { animation: none !important; }
+    .queue-item.loading .q-icon .material-symbols-rounded { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <span class="material-symbols-rounded">travel_explore</span>
+  </div>
+  <h1>Web UI Analyzer</h1>
+  <span class="subtitle">扒站助手</span>
+  <span class="super-badge" id="superBadge">
+    <span class="dot"></span>
+    超级钻探运行中
+  </span>
+  <div class="divider"></div>
+
+  <button class="btn-text" id="helpBtn" title="帮助">
+    <span class="material-symbols-rounded">help</span>
+  </button>
+
+  <button class="btn-text" id="settingsBtn" title="设置">
+    <span class="material-symbols-rounded">settings</span>
+  </button>
+
+  <button class="btn-nuke" id="nukeBtn" title="超级钻探 · 每日限 3 次">
+    <span class="material-symbols-rounded">bug_report</span>
+    <span class="btn-label">超级钻探</span>
+    <span class="quota" id="nukeQuota">3/3</span>
+  </button>
+
+  <button class="btn-text" id="resetBtn" style="display:none;">
+    <span class="material-symbols-rounded">restart_alt</span>
+    <span>重新抓取</span>
+  </button>
+  <button class="btn-text" id="downloadTopBtn" style="display:none;">
+    <span class="material-symbols-rounded">download</span>
+    <span>下载</span>
+  </button>
+  <button class="btn-outlined" id="previewBtn" disabled>
+    <span class="material-symbols-rounded">visibility</span>
+    <span>在线预览</span>
+  </button>
+</header>
+
+<main class="page">
+
+  <div class="url-field">
+    <span class="material-symbols-rounded">link</span>
+    <input type="url" id="url" placeholder="输入网页链接" value="https://example.com" spellcheck="false" autocomplete="off">
+    <button class="btn-filled" id="go">
+      <span class="material-symbols-rounded">search</span>
+      <span>分析</span>
+    </button>
+  </div>
+
+  <div class="config-panel">
+    <div class="config-title">
+      <span class="material-symbols-rounded">tune</span>
+      抓取配置
+    </div>
+    <div class="config-grid">
+      <div class="config-item">
+        <label>抓取深度</label>
+        <select id="depth">
+          <option value="0">仅首页</option>
+          <option value="1" selected>1 层（首页 + 直接链接）</option>
+          <option value="2">2 层</option>
+          <option value="3">3 层</option>
+        </select>
+        <div class="hint">深度越大抓取页面越多</div>
+      </div>
+      <div class="config-item">
+        <label>最大页面数</label>
+        <input type="number" id="maxPages" value="20" min="1" max="500">
+        <div class="hint">防止无限递归</div>
+      </div>
+      <div class="config-item">
+        <label>并发数</label>
+        <input type="number" id="concurrency" value="4" min="1" max="10">
+        <div class="hint">同时下载的资源数</div>
+      </div>
+      <div class="config-item">
+        <label>抓取范围</label>
+        <select id="scope">
+          <option value="same-host" selected>同域名</option>
+          <option value="same-path">同路径</option>
+          <option value="all">所有链接</option>
+        </select>
+        <div class="hint">控制内链跟随范围</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="config-panel">
+    <div class="config-title">
+      <span class="material-symbols-rounded">cleaning_services</span>
+      自动清理 & 输出
+    </div>
+    <div class="config-grid">
+      <div class="config-item">
+        <label>抓完后清理策略</label>
+        <select id="cleanPolicy">
+          <option value="conservative" selected>保守：删 404 页 + 空文件</option>
+          <option value="aggressive">激进：也删引用不到的</option>
+          <option value="off">关闭：全部保留</option>
+        </select>
+        <div class="hint">抓取完成后审计并清理无效资源</div>
+      </div>
+      <div class="config-item">
+        <label>输出目录</label>
+        <input type="text" id="outputDirQuick" value="site" placeholder="site (留空=根目录)" maxlength="40">
+        <div class="hint">抓下的文件放进这个目录，可改可清空</div>
+      </div>
+      <div class="config-item">
+        <label>生成导航页</label>
+        <select id="genNavPageQuick">
+          <option value="on" selected>开启</option>
+          <option value="off">关闭</option>
+        </select>
+        <div class="hint">在根目录放一个 index.html，一键跳到各页面</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-chip"><span class="material-symbols-rounded">description</span>页面 <span class="num" id="statPages">0</span></div>
+    <div class="stat-chip"><span class="material-symbols-rounded">css</span>CSS <span class="num" id="statCss">0</span></div>
+    <div class="stat-chip"><span class="material-symbols-rounded">javascript</span>JS <span class="num" id="statJs">0</span></div>
+    <div class="stat-chip"><span class="material-symbols-rounded">image</span>图片 <span class="num" id="statImg">0</span></div>
+    <div class="stat-chip"><span class="material-symbols-rounded">font_download</span>字体 <span class="num" id="statFont">0</span></div>
+    <div class="stat-chip"><span class="material-symbols-rounded">save</span>总大小 <span class="num" id="statSize">0 KB</span></div>
+    <div class="stat-chip"><span class="material-symbols-rounded">content_copy</span>去重节省 <span class="num" id="statDedup">0</span></div>
+  </div>
+
+  <div class="cards">
+    <section class="card">
+      <div class="card-head">
+        <span class="material-symbols-rounded">account_tree</span>
+        <h2>页面结构 & 样式</h2>
+        <span class="count" id="count1">0</span>
+      </div>
+      <div class="card-sub">HTML / DOM / CSS / Colors / Fonts / Layout</div>
+      <ul class="tree" id="tree1">
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="html" checked><span class="checkbox"></span><span class="material-symbols-rounded">html</span>HTML</label></li>
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="dom" checked><span class="checkbox"></span><span class="material-symbols-rounded">device_hub</span>DOM Tree</label></li>
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="css" checked><span class="checkbox"></span><span class="material-symbols-rounded">css</span>CSS</label></li>
+        <li class="leaf"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="colors"><span class="checkbox"></span>Colors</label></li>
+        <li class="leaf"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="fonts"><span class="checkbox"></span>Fonts</label></li>
+        <li class="leaf"><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="layout"><span class="checkbox"></span>Layout</label></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="material-symbols-rounded">widgets</span>
+        <h2>前端资源 & 导出</h2>
+        <span class="count" id="count2">0</span>
+      </div>
+      <div class="card-sub">JS / Images / SVG / Fonts / Export</div>
+      <ul class="tree" id="tree2">
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="js" checked><span class="checkbox"></span><span class="material-symbols-rounded">javascript</span>JS</label></li>
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="images" checked><span class="checkbox"></span><span class="material-symbols-rounded">image</span>Images</label></li>
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="svg"><span class="checkbox"></span><span class="material-symbols-rounded">polyline</span>SVG</label></li>
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="fontfiles"><span class="checkbox"></span><span class="material-symbols-rounded">font_download</span>Fonts</label></li>
+        <li><label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" value="export" checked disabled><span class="checkbox"></span><span class="material-symbols-rounded">folder_zip</span>Export Project</label></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="status-card">
+    <div class="status-row">
+      <span class="material-symbols-rounded" id="statusIcon">pending</span>
+      <span class="status-text idle" id="statusText">就绪</span>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+  </section>
+
+  <section class="export-section" id="exportSection">
+    <div class="export-head">
+      <div class="icon-wrap">
+        <span class="material-symbols-rounded">folder_zip</span>
+      </div>
+      <div class="info">
+        <h3>项目已就绪</h3>
+        <div class="meta" id="exportMeta">—</div>
+      </div>
+    </div>
+    <div class="export-actions">
+      <button class="btn-filled" id="downloadBtn">
+        <span class="material-symbols-rounded">download</span>
+        <span>下载 ZIP</span>
+      </button>
+      <button class="btn-outlined" id="openPreviewFromExport">
+        <span class="material-symbols-rounded">visibility</span>
+        <span>预览</span>
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<div class="queue-panel" id="queuePanel">
+  <div class="queue-head" id="queueHead">
+    <span class="material-symbols-rounded" id="queueIcon">cloud_sync</span>
+    <span class="title">抓取队列</span>
+    <span class="queue-summary" id="queueSummary">0 / 0</span>
+    <button class="collapse-btn" id="collapseBtn" title="折叠/展开">
+      <span class="material-symbols-rounded">expand_more</span>
+    </button>
+  </div>
+  <div class="queue-list" id="queueList">
+    <div class="queue-inner" id="queueInner"></div>
+  </div>
+</div>
+
+<div class="preview-panel" id="previewPanel">
+  <div class="preview-topbar">
+    <span class="material-symbols-rounded">visibility</span>
+    <span class="title">在线预览</span>
+    <span class="url-display" id="previewUrl">—</span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="closePreview" title="关闭">
+      <span class="material-symbols-rounded">close</span>
+    </button>
+  </div>
+
+  <div class="preview-toolbar">
+    <div class="segmented" id="viewMode">
+      <button data-view="render" class="active"><span class="material-symbols-rounded" style="font-size:16px;">web</span><span>渲染</span></button>
+      <button data-view="source"><span class="material-symbols-rounded" style="font-size:16px;">code</span><span>源码</span></button>
+    </div>
+    <div class="divider-v"></div>
+    <div class="segmented" id="deviceMode">
+      <button data-device="desktop" class="active"><span class="material-symbols-rounded" style="font-size:16px;">desktop_windows</span><span>桌面</span></button>
+      <button data-device="tablet"><span class="material-symbols-rounded" style="font-size:16px;">tablet_mac</span><span>平板</span></button>
+      <button data-device="mobile"><span class="material-symbols-rounded" style="font-size:16px;">smartphone</span><span>手机</span></button>
+    </div>
+    <div class="spacer" style="flex:1;"></div>
+    <button class="btn-text" id="refreshPreview">
+      <span class="material-symbols-rounded">refresh</span>
+      <span>刷新</span>
+    </button>
+  </div>
+
+  <div class="preview-body" id="previewBody">
+    <aside class="file-tree hidden" id="fileTree">
+      <div class="file-item folder">项目文件</div>
+      <div id="fileList"></div>
+    </aside>
+    <div class="preview-content" id="previewContent">
+      <div class="viewport desktop" id="viewport">
+        <iframe id="previewFrame" sandbox="allow-same-origin allow-scripts allow-forms allow-modals"></iframe>
+      </div>
+      <pre class="code-view" id="codeView"></pre>
+    </div>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="file-drawer" id="fileDrawer">
+      <div class="drawer-handle"></div>
+      <div class="drawer-title">
+        <span class="material-symbols-rounded" style="font-size:18px;">folder_open</span>
+        项目文件
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+    <button class="file-toggle-fab" id="fileToggleFab" title="项目文件">
+      <span class="material-symbols-rounded">folder_open</span>
+    </button>
+  </div>
+</div>
+
+<div class="nuke-modal-backdrop" id="nukeBackdrop">
+  <div class="nuke-modal">
+    <div class="nuke-modal-header">
+      <span class="material-symbols-rounded">bug_report</span>
+      <div class="title">
+        <h2>超级钻探模式</h2>
+        <div class="sub">深度爬虫 · 自动发现缝隙 · 每日限 3 次</div>
+      </div>
+    </div>
+
+    <div class="nuke-modal-body">
+      <div class="nuke-warning">
+        <span class="material-symbols-rounded">warning</span>
+        <div>
+          <b>高强度运行警告：</b>超级钻探会启动多线程爬虫，强制 GPU/CPU 渲染 SPA 页面，并递归钻取全站所有可发现的链接与资源。设备性能不足请勿使用。
+        </div>
+      </div>
+
+      <div class="nuke-quota-box">
+        <span class="material-symbols-rounded">bolt</span>
+        <div class="info">
+          <div class="label">今日剩余次数</div>
+          <div class="value"><span id="nukeRemain">3</span><span class="max"> / 3</span></div>
+        </div>
+      </div>
+
+      <div class="nuke-feature-list">
+        <div class="nuke-feature">
+          <div class="icon"><span class="material-symbols-rounded">account_tree</span></div>
+          <div class="info">
+            <b>多通道钻取</b>
+            <span>a / link / script / iframe / img / video / CSS url() / sitemap</span>
+          </div>
+        </div>
+        <div class="nuke-feature">
+          <div class="icon"><span class="material-symbols-rounded">auto_awesome</span></div>
+          <div class="info">
+            <b>SPA 动态渲染</b>
+            <span>遇到 React/Vue 站点自动开 iframe 渲染后再钻</span>
+          </div>
+        </div>
+        <div class="nuke-feature">
+          <div class="icon"><span class="material-symbols-rounded">hub</span></div>
+          <div class="info">
+            <b>API 嗅探 + 分页展开</b>
+            <span>自动识别接口、分页、列表、详情页并展开</span>
+          </div>
+        </div>
+        <div class="nuke-feature">
+          <div class="icon"><span class="material-symbols-rounded">cloud_download</span></div>
+          <div class="info">
+            <b>全资源镜像 + 自动合并</b>
+            <span>CDN / 字体 / 图片 / 静态资源全部镜像</span>
+          </div>
+        </div>
+      </div>
+
+      <label class="nuke-checkbox">
+        <input type="checkbox" id="nukeConfirm">
+        <span class="box"></span>
+        <span class="text">
+          我已确认 <b>本设备性能足够</b>，了解超级钻探将强制启用 <b>GPU + CPU 最大渲染</b>、多线程递归钻取，并同意承担可能的设备卡顿风险。
+        </span>
+      </label>
+    </div>
+
+    <div class="nuke-modal-footer">
+      <button class="btn-cancel" id="nukeCancel">取消</button>
+      <button class="btn-launch" id="nukeLaunch" disabled>
+        <span class="material-symbols-rounded">rocket_launch</span>
+        启动超级钻探
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="help-modal-backdrop" id="helpBackdrop">
+  <div class="help-modal" id="helpModal">
+  </div>
+</div>
+
+<div class="settings-modal-backdrop" id="settingsBackdrop">
+  <div class="settings-modal">
+    <h3>设置</h3>
+    <div class="sub">Settings & Cache</div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">输出目录</div>
+      <div class="settings-row">
+        <div class="info">
+          <div class="title">目录名称</div>
+          <div class="desc">抓取的文件会放进这个文件夹。留空则直接放在压缩包根目录。</div>
+        </div>
+      </div>
+      <input type="text" class="settings-input" id="outputDirInput" value="site" placeholder="site (留空=根目录)" maxlength="40">
+      <div class="desc" style="margin-top:6px;font-size:11.5px;color:var(--md-on-surface-variant);">
+        提示：可以用中文，比如"我的扒站"。路径分隔符 / 会被自动处理。
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">打包选项</div>
+      <div class="settings-row">
+        <div class="info">
+          <div class="title">生成导航页</div>
+          <div class="desc">在压缩包根目录放一个 index.html，一点就能跳到各个页面。</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="genNavPage" checked style="width:18px;height:18px;">
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">缓存管理</div>
+
+      <div class="cache-bar-wrap">
+        <div class="cache-bar-labels">
+          <span>已用 <strong id="cacheUsed">0 MB</strong></span>
+          <span>剩余 <strong id="cacheFree">0 MB</strong></span>
+        </div>
+        <div class="cache-bar">
+          <div class="cache-bar-fill" id="cacheBarFill"></div>
+        </div>
+        <div class="cache-legend">
+          <div class="item"><span class="dot used"></span>已占用</div>
+          <div class="item"><span class="dot free"></span>可用空间</div>
+        </div>
+        <div class="cache-stat">
+          <div class="item">
+            <div class="v" id="cacheUsedBig">0 B</div>
+            <div class="l">已用</div>
+          </div>
+          <div class="item">
+            <div class="v" id="cacheFreeBig">0 B</div>
+            <div class="l">剩余</div>
+          </div>
+          <div class="item">
+            <div class="v" id="cacheTotalBig">0 B</div>
+            <div class="l">总容量</div>
+          </div>
+        </div>
+        <div class="cache-warn" id="cacheWarn"></div>
+      </div>
+
+      <div class="settings-actions" style="margin-top:12px;">
+        <button class="secondary" id="refreshCacheBtn">刷新</button>
+        <button class="danger" id="clearCacheBtn">清理缓存</button>
+      </div>
+
+      <div class="desc" style="margin-top:10px;font-size:11.5px;color:var(--md-on-surface-variant);line-height:1.6;">
+        缓存是浏览器分配给本工具的内存和本地存储。抓大站时占用会变高，<strong>超过 80%</strong> 建议清理，避免闪退。<br>
+        清理会删除：上次抓取临时数据、预览缓存、错误日志。<strong>不会删除已下载的压缩包。</strong>
+      </div>
+    </div>
+
+    <div class="settings-actions">
+      <button class="secondary" id="settingsCancelBtn">取消</button>
+      <button class="primary" id="settingsSaveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="snackbar" id="snackbar"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const urlInput = $('url'), goBtn = $('go');
+  const progressBar = $('progressBar'), statusText = $('statusText'), statusIcon = $('statusIcon');
+  const snackbar = $('snackbar');
+  const count1 = $('count1'), count2 = $('count2');
+  const previewBtn = $('previewBtn'), resetBtn = $('resetBtn');
+  const downloadTopBtn = $('downloadTopBtn');
+  const statsBar = $('statsBar');
+  const queuePanel = $('queuePanel'), queueList = $('queueList'), queueSummary = $('queueSummary'), queueHead = $('queueHead');
+  const queueInner = $('queueInner');
+  const depthSel = $('depth'), maxPagesInp = $('maxPages'), concurrencyInp = $('concurrency'), scopeSel = $('scope');
+  const exportSection = $('exportSection'), exportMeta = $('exportMeta');
+
+  let blob = null, fname = '', running = false;
+  let projectFiles = {};
+  let currentView = 'render';
+  let currentDevice = 'desktop';
+  let urlToLocalPath = new Map();
+  let dedupedCount = 0;
+  let stats = { pages: 0, css: 0, js: 0, img: 0, font: 0 };
+
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
+  const MEMORY_WARN = 700 * 1024 * 1024;
+
+  let outputDir = (() => {
+    try { const v = localStorage.getItem('webui-output-dir'); return v === null ? 'site' : v; } catch { return 'site'; }
+  })();
+  let genNavPage = (() => {
+    try { return localStorage.getItem('webui-gen-nav') !== '0'; } catch { return true; }
+  })();
+
+  const outputDirQuick = $('outputDirQuick');
+  const genNavPageQuick = $('genNavPageQuick');
+  outputDirQuick.value = outputDir;
+  genNavPageQuick.value = genNavPage ? 'on' : 'off';
+
+  const ERROR_LIB = {
+    'Failed to fetch': {
+      title: 'CORS 跨域被拦截',
+      why: '目标站没有允许你的页面跨域访问。这是浏览器的安全策略，不是代码问题。',
+      how: '解决方案（三选一）：\n\n1. 把工具部署到 HTTP 服务器（不要用 file:// 双击打开）\n2. 用 Chrome 无安全模式启动：\n   chrome --disable-web-security --user-data-dir=/tmp/chrome\n3. 打包成 Electron 应用（无 CORS 限制，推荐生产使用）'
+    },
+    'HTTP 403': {
+      title: '服务器拒绝访问 (403)',
+      why: '对方服务器识别出你不是正常浏览器，或者拒绝了你的请求来源。',
+      how: '建议：\n\n1. 检查该页面是否需要登录\n2. 有些站会检查 Referer 头\n3. 有些站会检查 User-Agent'
+    },
+    'HTTP 404': {
+      title: '资源不存在 (404)',
+      why: '这个 URL 在服务器上找不到了。\n\n如果 URL 以 .php、.js.php 结尾，它可能是接口，需要参数或 POST 请求。',
+      how: '如果这是一个接口：\n\n1. 打开浏览器 DevTools → Network\n2. 找到这个请求，查看它的：\n   · 请求方法（GET/POST）\n   · 请求参数\n   · 请求头（Referer/Cookie）'
+    },
+    'HTTP 500': {
+      title: '服务器内部错误 (500)',
+      why: '对方服务器出了故障，或者你的请求触发了它的 bug。',
+      how: '稍后重试。如果持续 500，说明服务端有问题。'
+    },
+    'HTTP 429': {
+      title: '请求太频繁 (429)',
+      why: '你的抓取速度太快，被服务器限流了。',
+      how: '调低并发数（配置面板 → 并发数），或者等待几分钟再试。'
+    },
+    '超时': {
+      title: '请求超时',
+      why: '服务器响应太慢，超过了 20 秒。',
+      how: '可能原因：\n\n1. 你的网络慢\n2. 对方服务器慢\n3. 该站需要代理才能访问'
+    },
+    '空响应': {
+      title: '服务器返回空内容',
+      why: '接口需要参数、需要登录，或者服务器出了故障。',
+      how: '在浏览器里打开该 URL，看看正常请求带了什么参数。'
+    },
+    '网络错误': {
+      title: '网络连接失败',
+      why: '浏览器无法连接到目标服务器。',
+      how: '检查：\n\n1. 网络是否正常\n2. 目标站是否已下线\n3. 是否需要代理'
+    },
+    '文件过大': {
+      title: '文件超过大小限制',
+      why: '这个文件超过了 5MB 的安全阈值，被自动跳过。',
+      how: '这是为了防止内存溢出导致浏览器闪退。'
+    }
+  };
+
+  function findErrorInfo(msg) {
+    if (!msg) return ERROR_LIB['超时'];
+    const s = String(msg);
+    for (const key in ERROR_LIB) {
+      if (s.includes(key)) return ERROR_LIB[key];
+    }
+    if (s.includes('TypeError') || s.includes('fetch')) return ERROR_LIB['Failed to fetch'];
+    return {
+      title: '未知错误',
+      why: '这个错误没有预置解释。',
+      how: '错误信息：\n\n' + s + '\n\n可以把这个信息发到反馈群。'
+    };
+  }
+
+  function showHelp(msg) {
+    const info = findErrorInfo(msg);
+    const modal = $('helpModal');
+    modal.innerHTML = `
+      <h3>${escapeHtml(info.title)}</h3>
+      <div class="sub">为什么失败？</div>
+      <p><strong>原因：</strong></p>
+      <p>${escapeHtml(info.why).replace(/\n/g, '<br>')}</p>
+      <p style="margin-top:14px;"><strong>怎么办：</strong></p>
+      <pre>${escapeHtml(info.how)}</pre>
+      <div class="actions">
+        <button class="primary" onclick="document.getElementById('helpBackdrop').classList.remove('show')">知道了</button>
+      </div>
+    `;
+    $('helpBackdrop').classList.add('show');
+  }
+  window.__showHelp = showHelp;
+
+  $('helpBtn').addEventListener('click', () => showHelp(''));
+  $('helpBackdrop').addEventListener('click', e => {
+    if (e.target === $('helpBackdrop')) $('helpBackdrop').classList.remove('show');
+  });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  let snackTimer;
+  function toast(msg) {
+    snackbar.textContent = msg;
+    snackbar.classList.add('show');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => snackbar.classList.remove('show'), 2800);
+  }
+
+  function setStatus(state, text, pct) {
+    statusText.className = 'status-text ' + state;
+    statusText.textContent = text;
+    const iconMap = { idle: 'pending', running: 'progress_activity', done: 'check_circle', error: 'error' };
+    statusIcon.textContent = iconMap[state] || 'pending';
+    statusIcon.style.color = state === 'done' ? 'var(--md-tertiary)' : state === 'error' ? 'var(--md-error)' : 'var(--md-primary)';
+    if (typeof pct === 'number') progressBar.style.width = pct + '%';
+  }
+
+  function updateCounts() {
+    const c1 = [...document.querySelectorAll('#tree1 input:checked')].length;
+    const c2 = [...document.querySelectorAll('#tree2 input:checked')].length;
+    count1.textContent = c1;
+    count2.textContent = c2;
+  }
+  document.querySelectorAll('.tree input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => { updateCounts(); resetIfDone(); });
+  });
+  updateCounts();
+
+  function resetIfDone() {
+    if (!running && blob) clearResults();
+  }
+
+  function clearResults() {
+    blob = null; fname = '';
+    projectFiles = {};
+    urlToLocalPath.clear();
+    dedupedCount = 0;
+    stats = { pages: 0, css: 0, js: 0, img: 0, font: 0 };
+    statsBar.classList.remove('show');
+    exportSection.classList.remove('show');
+    previewBtn.disabled = true;
+    resetBtn.style.display = 'none';
+    downloadTopBtn.style.display = 'none';
+    queuePanel.classList.remove('show');
+    resetQueue();
+    setStatus('idle', '就绪', 0);
+  }
+
+  urlInput.addEventListener('input', resetIfDone);
+
+  const abs = (u, base) => { try { return new URL(u, base).href; } catch { return null; } };
+  const isCrossOrigin = (u, base) => {
+    try { return new URL(u).hostname !== new URL(base).hostname; } catch { return false; }
+  };
+  const safeName = (u, fb) => {
+    try {
+      const url = new URL(u);
+      let last = url.pathname.split('/').filter(Boolean).pop() || url.hostname;
+      last = last.split('?')[0].split('#')[0];
+      if (!last || !last.includes('.')) last = fb;
+      return last.replace(/[^\w.\-]/g, '_');
+    } catch { return fb; }
+  };
+  const structuredPath = (u, prefix = null) => {
+    try {
+      const url = new URL(u);
+      let p = url.pathname.replace(/^\//, '');
+      if (!p || p.endsWith('/')) p += 'index.html';
+      p = p.replace(/[^\w.\-\/]/g, '_');
+      const dir = prefix !== null ? prefix : (outputDir || '');
+      return dir ? (dir + '/' + p) : p;
+    } catch { return null; }
+  };
+  const fetchText = async (u, timeout = 20000) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      const r = await fetch(u, { signal: ctrl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const text = await r.text();
+      if (!text || text.length < 5) throw new Error('空响应');
+      return text;
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('超时');
+      if (e.message && e.message.includes('fetch')) throw new Error('网络错误');
+      throw e;
+    } finally { clearTimeout(t); }
+  };
+  const fetchBlob = async (u, timeout = 20000) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      const r = await fetch(u, { signal: ctrl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const b = await r.blob();
+      if (b.size === 0) throw new Error('空响应');
+      return b;
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('超时');
+      if (e.message && e.message.includes('fetch')) throw new Error('网络错误');
+      throw e;
+    } finally { clearTimeout(t); }
+  };
+  const getMime = (p) => {
+    if (p.endsWith('.html')) return 'text/html';
+    if (p.endsWith('.css')) return 'text/css';
+    if (p.endsWith('.js')) return 'application/javascript';
+    if (p.endsWith('.json')) return 'application/json';
+    if (p.endsWith('.svg')) return 'image/svg+xml';
+    if (/\.png$/i.test(p)) return 'image/png';
+    if (/\.jpe?g$/i.test(p)) return 'image/jpeg';
+    if (/\.gif$/i.test(p)) return 'image/gif';
+    if (/\.webp$/i.test(p)) return 'image/webp';
+    if (/\.(woff2?|ttf|otf|eot)$/i.test(p)) return 'font/woff2';
+    return 'application/octet-stream';
+  };
+  const getExt = (u, fallback) => {
+    const m = u.match(/\.(png|jpe?g|gif|webp|bmp|ico|svg|css|js|woff2?|ttf|otf|eot)(\?|$)/i);
+    return m ? '.' + m[1].toLowerCase() : fallback;
+  };
+
+  function classify(url) {
+    if (/\.css(\?|$)/i.test(url)) return 'css';
+    if (/\.js(\?|$)/i.test(url)) return 'js';
+    if (/\.(woff2?|ttf|otf|eot)(\?|$)/i.test(url)) return 'font';
+    if (/\.(png|jpe?g|gif|webp|bmp|ico|svg)(\?|$)/i.test(url)) return 'img';
+    if (/\.(mp4|webm|mp3|ogg|wav)(\?|$)/i.test(url)) return 'media';
+    if (/\.(pdf|zip|docx?|xlsx?)(\?|$)/i.test(url)) return 'doc';
+    return 'other';
+  }
+
+  function updateStats() {
+    $('statPages').textContent = stats.pages || 0;
+    $('statCss').textContent = stats.css || 0;
+    $('statJs').textContent = stats.js || 0;
+    $('statImg').textContent = stats.img || 0;
+    $('statFont').textContent = stats.font || 0;
+    const totalSize = Object.values(projectFiles).reduce((sum, f) => {
+      return sum + (f.type === 'text' ? f.content.length : f.content.size);
+    }, 0);
+    $('statSize').textContent = totalSize < 1024 * 1024
+      ? (totalSize / 1024).toFixed(1) + ' KB'
+      : (totalSize / 1024 / 1024).toFixed(2) + ' MB';
+    $('statDedup').textContent = dedupedCount;
+    statsBar.classList.add('show');
+  }
+
+  // ============================================================
+  // 队列 (修复版: 用 queue-inner 撑高)
+  // ============================================================
+  const queueData = [];
+  const ITEM_H = 36;
+
+  function addQ(name, type) {
+    const idx = queueData.length;
+    queueData.push({ name, type, status: 'pending', errorMsg: '' });
+    if (queueInner) queueInner.style.height = (queueData.length * ITEM_H) + 'px';
+    updateQueueSummary();
+    scheduleRender();
+    requestAnimationFrame(() => {
+      queueList.scrollTop = queueList.scrollHeight;
+    });
+    return idx;
+  }
+  function setQ(idx, status, meta, errorMsg) {
+    const item = queueData[idx];
+    if (!item) return;
+    item.status = status;
+    if (meta) item.meta = meta;
+    if (errorMsg) item.errorMsg = errorMsg;
+    updateQueueSummary();
+    scheduleRender();
+  }
+
+  let renderScheduled = false;
+  function scheduleRender() {
+    if (renderScheduled) return;
+    renderScheduled = true;
+    requestAnimationFrame(() => {
+      renderScheduled = false;
+      renderQ();
+    });
+  }
+
+  function renderQ() {
+    if (!queuePanel.classList.contains('show')) return;
+    if (queuePanel.classList.contains('collapsed')) return;
+    if (!queueInner) return;
+
+    const viewH = queueList.clientHeight || 200;
+    const scrollTop = queueList.scrollTop;
+    const startIdx = Math.max(0, Math.floor(scrollTop / ITEM_H) - 2);
+    const endIdx = Math.min(queueData.length, startIdx + Math.ceil(viewH / ITEM_H) + 6);
+
+    const frag = document.createDocumentFragment();
+    const icons = { pending: 'schedule', loading: 'progress_activity', done: 'check_circle', fail: 'error' };
+    const texts = { pending: '等待', loading: '抓取中', done: '完成', fail: '失败' };
+
+    for (let i = startIdx; i < endIdx; i++) {
+      const it = queueData[i];
+      const el = document.createElement('div');
+      el.className = 'queue-item ' + it.status;
+      el.style.top = (i * ITEM_H) + 'px';
+      const helpBtn = it.status === 'fail' ? `<button class="q-help" data-idx="${i}" title="为什么失败？">?</button>` : '';
+      el.innerHTML = `
+        <div class="q-icon"><span class="material-symbols-rounded">${icons[it.status]}</span></div>
+        <div class="q-info">
+          <div class="q-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</div>
+          <div class="q-meta"><span>${escapeHtml(it.meta || it.type || '')}</span></div>
+        </div>
+        ${helpBtn}
+        <span class="q-status">${texts[it.status]}</span>
+      `;
+      frag.appendChild(el);
+    }
+
+    queueInner.replaceChildren(frag);
+
+    queueInner.querySelectorAll('.q-help').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const idx = +btn.dataset.idx;
+        const it = queueData[idx];
+        if (it) showHelp(it.errorMsg || '');
+      });
+    });
+  }
+
+  queueList.addEventListener('scroll', () => scheduleRender(), { passive: true });
+  queueHead.addEventListener('click', (e) => {
+    if (e.target.closest('.collapse-btn')) return;
+    queuePanel.classList.toggle('collapsed');
+    if (!queuePanel.classList.contains('collapsed')) scheduleRender();
+  });
+  $('collapseBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    queuePanel.classList.toggle('collapsed');
+    if (!queuePanel.classList.contains('collapsed')) scheduleRender();
+  });
+
+  function updateQueueSummary() {
+    let done = 0, fail = 0;
+    for (const it of queueData) {
+      if (it.status === 'done') done++;
+      else if (it.status === 'fail') fail++;
+    }
+    queueSummary.textContent = `${done} / ${queueData.length}${fail ? ' · ' + fail + ' 失败' : ''}`;
+  }
+
+  function resetQueue() {
+    queueData.length = 0;
+    if (queueInner) {
+      queueInner.style.height = '0px';
+      queueInner.replaceChildren();
+    }
+    queueSummary.textContent = '0 / 0';
+  }
+
+  // ============================================================
+  // 内存监控
+  // ============================================================
+  let memInterval = null;
+  function startMemMonitor() {
+    if (memInterval) return;
+    memInterval = setInterval(() => {
+      if (!performance.memory) return;
+      const used = performance.memory.usedJSHeapSize;
+      if (used > MEMORY_WARN && running) {
+        if (!confirm('内存已超 ' + Math.round(used / 1024 / 1024) + 'MB，继续可能导致闪退。\n\n点击"确定"继续，点击"取消"停止抓取。')) {
+          running = false;
+          throw new Error('用户因内存过高停止抓取');
+        }
+      }
+    }, 5000);
+  }
+  function stopMemMonitor() {
+    if (memInterval) { clearInterval(memInterval); memInterval = null; }
+  }
+
+  // ============================================================
+  // 预览 (静态/动态 + 防白屏)
+  // ============================================================
+  const INJECT_SCRIPT = `<script>
+(function(){
+  try {
+    Object.defineProperty(window, 'top', { get: function(){ return window.self; } });
+    Object.defineProperty(window, 'parent', { get: function(){ return window.self; } });
+    Object.defineProperty(window, 'frameElement', { get: function(){ return null; } });
+  } catch(e){}
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('meta[http-equiv="refresh"]').forEach(function(m){ m.remove(); });
+    document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]').forEach(function(m){ m.remove(); });
+  });
+  var origFetch = window.fetch;
+  window.fetch = function(){
+    return origFetch.apply(this, arguments).catch(function(){
+      return new Response('', { status: 200, headers: { 'Content-Type': 'text/plain' } });
+    });
+  };
+  window.addEventListener('error', function(e){ e.preventDefault(); return true; });
+  window.addEventListener('unhandledrejection', function(e){ e.preventDefault(); });
+})();
+<\/script>`;
+
+  function buildPreviewHtml(htmlPath, staticMode) {
+    const html = projectFiles[htmlPath]?.content;
+    if (!html) return null;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('base').forEach(b => b.remove());
+    doc.querySelectorAll('meta[http-equiv="refresh"]').forEach(m => m.remove());
+    doc.querySelectorAll('meta[http-equiv="Content-Security-Policy"]').forEach(m => m.remove());
+
+    if (staticMode) {
+      doc.querySelectorAll('script').forEach(s => s.remove());
+    }
+
+    const baseDir = htmlPath.split('/').slice(0, -1).join('/');
+    const resolveLocal = (rel) => {
+      if (!rel) return '';
+      if (/^(data:|https?:|\/\/|#|javascript:)/i.test(rel)) return rel;
+      if (rel.startsWith('/')) return rel.slice(1);
+      try {
+        const b = new URL(baseDir + '/', 'http://x/');
+        return new URL(rel, b).pathname.replace(/^\//, '');
+      } catch { return rel; }
+    };
+
+    const urlCache = new Map();
+    function getBlobUrl(path) {
+      if (urlCache.has(path)) return urlCache.get(path);
+      const f = projectFiles[path];
+      if (!f) { urlCache.set(path, null); return null; }
+      const u = f.type === 'text'
+        ? URL.createObjectURL(new Blob([f.content], { type: getMime(path) }))
+        : URL.createObjectURL(f.content);
+      urlCache.set(path, u);
+      return u;
+    }
+
+    doc.querySelectorAll('link[rel="stylesheet"][href]').forEach(link => {
+      const href = link.getAttribute('href');
+      if (!href) return;
+      const p = resolveLocal(href);
+      const f = projectFiles[p];
+      if (f && f.type === 'text') {
+        let css = f.content;
+        css = css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, q, raw) => {
+          if (/^(data:|https?:|\/\/|#)/i.test(raw)) return full;
+          let resolved;
+          try {
+            const b = new URL(p, 'http://x/');
+            resolved = new URL(raw, b).pathname.replace(/^\//, '');
+          } catch { resolved = raw.replace(/^\.\//, ''); }
+          const u = getBlobUrl(resolved);
+          return u ? `url("${u}")` : full;
+        });
+        const styleEl = doc.createElement('style');
+        styleEl.textContent = css;
+        link.replaceWith(styleEl);
+      }
+    });
+
+    if (!staticMode) {
+      doc.querySelectorAll('script[src]').forEach(script => {
+        const src = script.getAttribute('src');
+        if (!src) return;
+        const p = resolveLocal(src);
+        const f = projectFiles[p];
+        if (f && f.type === 'text') {
+          const ns = doc.createElement('script');
+          for (const a of script.attributes) if (a.name !== 'src') ns.setAttribute(a.name, a.value);
+          ns.textContent = f.content;
+          script.replaceWith(ns);
+        }
+      });
+    }
+
+    doc.querySelectorAll('img[src]').forEach(img => {
+      const src = img.getAttribute('src');
+      if (!src || src.startsWith('data:')) return;
+      const u = getBlobUrl(resolveLocal(src));
+      if (u) img.setAttribute('src', u);
+    });
+    doc.querySelectorAll('img[srcset], source[srcset]').forEach(el => {
+      const ss = el.getAttribute('srcset');
+      if (!ss) return;
+      const parts = ss.split(',').map(s => s.trim()).filter(Boolean);
+      const newParts = parts.map(part => {
+        const tokens = part.split(/\s+/);
+        const u = tokens[0];
+        const desc = tokens.slice(1).join(' ');
+        if (u.startsWith('data:')) return part;
+        const bu = getBlobUrl(resolveLocal(u));
+        return bu ? (desc ? `${bu} ${desc}` : bu) : part;
+      });
+      el.setAttribute('srcset', newParts.join(', '));
+    });
+    doc.querySelectorAll('video[poster]').forEach(v => {
+      const p = v.getAttribute('poster');
+      if (!p || p.startsWith('data:')) return;
+      const u = getBlobUrl(resolveLocal(p));
+      if (u) v.setAttribute('poster', u);
+    });
+    doc.querySelectorAll('[style*="url("]').forEach(el => {
+      const s = el.getAttribute('style');
+      el.setAttribute('style', s.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, q, raw) => {
+        if (/^(data:|https?:|\/\/|#)/i.test(raw)) return full;
+        const u = getBlobUrl(resolveLocal(raw));
+        return u ? `url("${u}")` : full;
+      }));
+    });
+    doc.querySelectorAll('style').forEach(s => {
+      s.textContent = s.textContent.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, q, raw) => {
+        if (/^(data:|https?:|\/\/|#)/i.test(raw)) return full;
+        const u = getBlobUrl(resolveLocal(raw));
+        return u ? `url("${u}")` : full;
+      });
+    });
+
+    if (!staticMode) {
+      const head = doc.querySelector('head') || doc.createElement('head');
+      if (!doc.querySelector('head')) doc.documentElement.insertBefore(head, doc.body);
+      head.insertAdjacentHTML('afterbegin', INJECT_SCRIPT);
+    }
+
+    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+  }
+
+  const previewPanel = $('previewPanel');
+  const previewFrame = $('previewFrame');
+  const codeView = $('codeView');
+  const viewport = $('viewport');
+  const fileTree = $('fileTree');
+  const fileList = $('fileList');
+  const previewBody = $('previewBody');
+  const fileDrawer = $('fileDrawer');
+  const drawerBody = $('drawerBody');
+  const drawerBackdrop = $('drawerBackdrop');
+  const fileToggleFab = $('fileToggleFab');
+
+  let previewEntryPath = '';
+  let previewStaticMode = true;
+  let renderDblTimer = null;
+
+  function buildFileTree(container) {
+    container.innerHTML = '';
+    const paths = Object.keys(projectFiles).sort();
+    const folders = {};
+    paths.forEach(p => {
+      const parts = p.split('/');
+      const dir = parts.length > 1 ? parts.slice(0, -1).join('/') : '';
+      if (!folders[dir]) folders[dir] = [];
+      folders[dir].push(p);
+    });
+    Object.keys(folders).sort().forEach(dir => {
+      if (dir) {
+        const folderEl = document.createElement('div');
+        folderEl.className = 'file-item folder';
+        folderEl.textContent = dir;
+        container.appendChild(folderEl);
+      }
+      folders[dir].forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'file-item';
+        el.dataset.path = p;
+        const icon = p.endsWith('.html') ? 'html'
+                   : p.endsWith('.css') ? 'css'
+                   : p.endsWith('.js') ? 'javascript'
+                   : p.endsWith('.json') ? 'data_object'
+                   : p.endsWith('.svg') ? 'polyline'
+                   : /\.(png|jpe?g|gif|webp|bmp|ico)$/i.test(p) ? 'image'
+                   : /\.(woff2?|ttf|otf|eot)$/i.test(p) ? 'font_download'
+                   : 'description';
+        const fnameShort = p.split('/').pop();
+        el.innerHTML = `<span class="material-symbols-rounded">${icon}</span><span>${fnameShort}</span>`;
+        el.addEventListener('click', () => selectFile(p));
+        container.appendChild(el);
+      });
+    });
+  }
+
+  function selectFile(path) {
+    if (path.endsWith('.html')) {
+      previewEntryPath = path;
+      if (currentView === 'render') openPreviewRender(path);
+    }
+    document.querySelectorAll('.file-item').forEach(el => {
+      el.classList.toggle('active', el.dataset.path === path);
+    });
+    const f = projectFiles[path];
+    if (!f) return;
+    if (f.type === 'text') codeView.textContent = f.content;
+    else codeView.textContent = `[二进制文件: ${path}]\n大小: ${(f.content.size / 1024).toFixed(1)} KB\n\n该文件无法以文本方式预览。`;
+    if (window.innerWidth <= 820) closeDrawer();
+  }
+
+  function openPreviewRender(htmlPath) {
+    if (!projectFiles[htmlPath]) {
+      const firstHtml = Object.keys(projectFiles).find(p => p.endsWith('.html'));
+      if (!firstHtml) return toast('没有可预览的 HTML');
+      htmlPath = firstHtml;
+    }
+    try {
+      const selfContained = buildPreviewHtml(htmlPath, previewStaticMode);
+      if (!selfContained) throw new Error('生成预览失败');
+      previewFrame.removeAttribute('src');
+      previewFrame.srcdoc = selfContained;
+    } catch (e) {
+      toast('预览失败: ' + e.message);
+    }
+  }
+
+  function openPreview() {
+    if (!projectFiles || Object.keys(projectFiles).length === 0) return toast('没有可预览的内容');
+    previewBtn.disabled = true;
+    const oldText = previewBtn.querySelector('span:last-child').textContent;
+    previewBtn.querySelector('span:last-child').textContent = '生成中...';
+    try {
+      previewEntryPath = projectFiles[outputDir ? (outputDir + '/index.html') : 'index.html']
+        ? (outputDir ? (outputDir + '/index.html') : 'index.html')
+        : Object.keys(projectFiles).find(p => p.endsWith('.html')) || '';
+      openPreviewRender(previewEntryPath);
+      $('previewUrl').textContent = urlInput.value.trim() || '—';
+      buildFileTree(fileList);
+      buildFileTree(drawerBody);
+      selectFile(previewEntryPath);
+      applyViewMode();
+      applyDeviceMode();
+      previewPanel.classList.add('show');
+    } finally {
+      previewBtn.disabled = false;
+      previewBtn.querySelector('span:last-child').textContent = oldText;
+    }
+  }
+
+  function closePreview() {
+    previewPanel.classList.remove('show');
+    closeDrawer();
+  }
+
+  function applyViewMode() {
+    if (currentView === 'render') {
+      viewport.style.display = '';
+      codeView.classList.remove('show');
+      fileTree.classList.add('hidden');
+      previewBody.classList.remove('source-mode');
+      $('deviceMode').style.display = 'inline-flex';
+      fileToggleFab.classList.remove('show');
+    } else {
+      viewport.style.display = 'none';
+      codeView.classList.add('show');
+      if (window.innerWidth > 820) fileTree.classList.remove('hidden');
+      else fileTree.classList.add('hidden');
+      previewBody.classList.add('source-mode');
+      $('deviceMode').style.display = 'none';
+      if (window.innerWidth <= 820) fileToggleFab.classList.add('show');
+    }
+  }
+
+  function applyDeviceMode() {
+    viewport.className = 'viewport ' + currentDevice;
+  }
+
+  function openDrawer() {
+    fileDrawer.classList.add('show');
+    drawerBackdrop.classList.add('show');
+  }
+  function closeDrawer() {
+    fileDrawer.classList.remove('show');
+    drawerBackdrop.classList.remove('show');
+  }
+
+  previewBtn.addEventListener('click', openPreview);
+  $('openPreviewFromExport').addEventListener('click', openPreview);
+  $('closePreview').addEventListener('click', closePreview);
+
+  document.querySelectorAll('#viewMode button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.view === 'render') {
+        if (renderDblTimer) {
+          clearTimeout(renderDblTimer);
+          renderDblTimer = null;
+          previewStaticMode = !previewStaticMode;
+          toast(previewStaticMode ? '已切到静态预览' : '已切到动态预览');
+          openPreviewRender(previewEntryPath);
+          return;
+        }
+        renderDblTimer = setTimeout(() => { renderDblTimer = null; }, 300);
+      }
+      document.querySelectorAll('#viewMode button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentView = btn.dataset.view;
+      applyViewMode();
+      if (currentView === 'render') openPreviewRender(previewEntryPath);
+    });
+  });
+
+  document.querySelectorAll('#deviceMode button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#deviceMode button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentDevice = btn.dataset.device;
+      applyDeviceMode();
+    });
+  });
+
+  $('refreshPreview').addEventListener('click', () => {
+    if (currentView === 'render') {
+      openPreviewRender(previewEntryPath);
+      toast('预览已刷新');
+    }
+  });
+
+  fileToggleFab.addEventListener('click', openDrawer);
+  drawerBackdrop.addEventListener('click', closeDrawer);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && previewPanel.classList.contains('show')) {
+      if (fileDrawer.classList.contains('show')) closeDrawer();
+      else closePreview();
+    }
+  });
+
+  // ============================================================
+  // 审计清理
+  // ============================================================
+  async function auditAndClean() {
+    const report = { removed: [], totalRemovedBytes: 0 };
+    const policy = $('cleanPolicy').value;
+    if (policy === 'off') return report;
+
+    const toDelete = new Set();
+
+    for (const [path, f] of Object.entries(projectFiles)) {
+      let size = 0;
+      if (f.type === 'text') {
+        size = f.content.length;
+        if (size < 10) { toDelete.add(path); continue; }
+        if (path.endsWith('.html') && !path.endsWith('/index.html')) {
+          if (/<title>\s*(404|Not Found|错误|Error)/i.test(f.content.slice(0, 2000))) {
+            toDelete.add(path); continue;
+          }
+        }
+        if (path.endsWith('.json') && f.content.trim() === '{}') { toDelete.add(path); continue; }
+      } else {
+        size = f.content.size;
+        if (size === 0) { toDelete.add(path); continue; }
+        if (size < 100 && /\.(png|jpe?g|gif)$/i.test(path)) { toDelete.add(path); continue; }
+      }
+    }
+
+    if (policy === 'aggressive') {
+      const referenced = new Set();
+      for (const [path, f] of Object.entries(projectFiles)) {
+        if (f.type !== 'text' || !path.endsWith('.html')) continue;
+        const doc = new DOMParser().parseFromString(f.content, 'text/html');
+        doc.querySelectorAll('[href], [src]').forEach(el => {
+          const v = el.getAttribute('href') || el.getAttribute('src');
+          if (v && !/^(data:|https?:|\/\/|#|javascript:)/i.test(v)) {
+            referenced.add(v);
+            const baseDir = path.split('/').slice(0, -1).join('/');
+            try {
+              const full = new URL(v, 'http://x/' + baseDir + '/').pathname.replace(/^\//, '');
+              referenced.add(full);
+            } catch {}
+          }
+        });
+      }
+      for (const [path] of Object.entries(projectFiles)) {
+        if (path.endsWith('.html') || path === 'README.txt' || path.endsWith('.js') || path.endsWith('.css')) continue;
+        if (path.includes('/assets/') || /\.(png|jpe?g|gif|webp|svg|woff2?|ttf|otf|eot)$/i.test(path)) {
+          const fname = path.split('/').pop();
+          const isRef = [...referenced].some(r => r.endsWith(fname) || r === path);
+          if (!isRef) toDelete.add(path);
+        }
+      }
+    }
+
+    for (const path of toDelete) {
+      const f = projectFiles[path];
+      if (!f) continue;
+      const size = f.type === 'text' ? f.content.length : f.content.size;
+      report.totalRemovedBytes += size;
+      report.removed.push({ path });
+      delete projectFiles[path];
+    }
+    return report;
+  }
+
+  // ============================================================
+  // 打包导航页
+  // ============================================================
+  function buildNavPage(target) {
+    const pages = [];
+    const resources = { css: [], js: [], img: [], font: [], other: [] };
+
+    for (const path of Object.keys(projectFiles).sort()) {
+      const f = projectFiles[path];
+      if (path.endsWith('.html') && f.type === 'text') {
+        let title = '';
+        try {
+          const m = f.content.match(/<title[^>]*>([^<]*)<\/title>/i);
+          if (m) title = m[1].trim();
+        } catch {}
+        if (!title) title = path.split('/').pop();
+        pages.push({ path, title });
+      } else if (f.type === 'text' || f.type === 'blob') {
+        const type = classify(path);
+        const list = resources[type] || resources.other;
+        list.push(path);
+      }
+    }
+
+    const escape = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const pageLinks = pages.map(p => `
+      <a class="page-link" href="${escape(p.path)}">
+        <div class="page-title">${escape(p.title)}</div>
+        <div class="page-path">${escape(p.path)}</div>
+      </a>
+    `).join('');
+
+    const resourceSection = (label, arr, icon) => arr.length ? `
+      <div class="res-group">
+        <div class="res-title">${icon} ${label} (${arr.length})</div>
+        <div class="res-list">
+          ${arr.map(p => `<div class="res-item">${escape(p)}</div>`).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抓取结果 · ${escape(target)}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: #f7f8fa;
+    color: #1a1c1e;
+    line-height: 1.5;
+    padding: 32px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  .hero {
+    background: linear-gradient(135deg, #0b57d0, #8b5cf6);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .hero h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .hero p { font-size: 13px; opacity: .9; font-family: monospace; word-break: break-all; }
+  .hero .stats { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .hero .stat {
+    background: rgba(255,255,255,.18);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  h2 { font-size: 15px; font-weight: 700; color: #0b57d0; margin-bottom: 12px; letter-spacing: .3px; }
+  .page-link {
+    display: block;
+    padding: 12px 14px;
+    background: #f7f8fa;
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 8px;
+    transition: background .15s;
+  }
+  .page-link:hover { background: #e8f0fe; }
+  .page-title { font-size: 14px; font-weight: 600; color: #1a1c1e; margin-bottom: 2px; }
+  .page-path { font-size: 11.5px; color: #5f6368; font-family: monospace; }
+  .res-group { margin-bottom: 16px; }
+  .res-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #44474a; }
+  .res-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .res-item {
+    font-size: 11.5px;
+    font-family: monospace;
+    background: #f1f3f6;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: #5f6368;
+  }
+  .tips {
+    background: #fff1d6;
+    color: #4a3200;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .tips b { font-weight: 700; }
+  .footer { text-align: center; color: #80868b; font-size: 11.5px; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>📦 抓取结果</h1>
+  <p>源站：${escape(target)}</p>
+  <div class="stats">
+    <span class="stat">${pages.length} 个页面</span>
+    <span class="stat">${Object.values(resources).reduce((a, b) => a + b.length, 0)} 个资源</span>
+  </div>
+</div>
+
+${pages.length ? `
+<div class="card">
+  <h2>📄 页面列表</h2>
+  ${pageLinks}
+</div>
+` : ''}
+
+${Object.values(resources).some(a => a.length) ? `
+<div class="card">
+  <h2>📂 资源清单</h2>
+  ${resourceSection('样式表 CSS', resources.css, '🎨')}
+  ${resourceSection('脚本 JS', resources.js, '⚙️')}
+  ${resourceSection('图片', resources.img, '🖼️')}
+  ${resourceSection('字体', resources.font, '🔤')}
+  ${resourceSection('其他', resources.other, '📎')}
+</div>
+` : ''}
+
+<div class="card">
+  <h2>💡 使用提示</h2>
+  <div class="tips">
+    <b>本地打开：</b>直接双击上方的页面链接即可在浏览器中打开。<br>
+    <b>样式不显示？</b>确保所有文件都解压到了同一目录，不要只复制单个 html。<br>
+    <b>想放到服务器？</b>把整个文件夹上传到网站根目录即可。<br>
+    <b>目录结构：</b>保持原站目录结构（比如 <code>blog/post/1.html</code>）。
+  </div>
+</div>
+
+<div class="footer">
+  Generated by Web UI Analyzer · ${new Date().toLocaleString()}
+</div>
+
+</body>
+</html>`;
+  }
+
+  // ============================================================
+  // 打包
+  // ============================================================
+  async function finalizePackage(target) {
+    setStatus('running', '审计清理中', 95);
+    const cleanReport = await auditAndClean();
+
+    if (cleanReport.removed.length) {
+      const reportText = [
+        '审计清理报告',
+        '='.repeat(40),
+        `共清理: ${cleanReport.removed.length} 个文件`,
+        `释放空间: ${(cleanReport.totalRemovedBytes / 1024).toFixed(1)} KB`,
+        '',
+        '详细清单:',
+        ...cleanReport.removed.map(r => '  - ' + r.path)
+      ].join('\n');
+      projectFiles['cleanup-report.txt'] = { type: 'text', content: reportText };
+    }
+
+    if (genNavPage) {
+      setStatus('running', '生成导航页', 96);
+      try {
+        const navHtml = buildNavPage(target);
+        projectFiles['index.html'] = { type: 'text', content: navHtml };
+      } catch (e) {
+        console.warn('导航页生成失败', e);
+      }
+    }
+
+    setStatus('running', '打包中', 98);
+    const zip = new JSZip();
+    for (const p in projectFiles) {
+      const f = projectFiles[p];
+      if (f.type === 'blob') zip.file(p, f.content, { binary: true });
+      else zip.file(p, f.content);
+    }
+    blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    fname = `webui-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.zip`;
+
+    updateStats();
+    updateExportUI();
+    setStatus('done', `完成 · ${stats.pages} 页`, 100);
+    toast(`完成 · ${stats.pages} 页${cleanReport.removed.length ? ' · 清理 ' + cleanReport.removed.length + ' 项' : ''} · ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+  }
+
+  function updateExportUI() {
+    if (!blob) return;
+    const sizeStr = blob.size < 1024 * 1024
+      ? (blob.size / 1024).toFixed(1) + ' KB'
+      : (blob.size / 1024 / 1024).toFixed(2) + ' MB';
+    exportMeta.textContent = `${fname} · ${sizeStr}`;
+    exportSection.classList.add('show');
+    downloadTopBtn.style.display = 'inline-flex';
+  }
+
+  // ============================================================
+  // 标准抓取
+  // ============================================================
+  async function scrape() {
+    if (running) return;
+    const target = urlInput.value.trim();
+    if (!target) return toast('请输入网页链接');
+    if (!/^https?:\/\//i.test(target)) return toast('链接需以 http(s):// 开头');
+
+    const picks = [...document.querySelectorAll('.tree input:checked')].map(c => c.value);
+    if (!picks.length) return toast('至少选择一项');
+
+    const depth = parseInt(depthSel.value) || 0;
+    const maxPages = Math.max(1, parseInt(maxPagesInp.value) || 20);
+    const concurrency = Math.max(1, Math.min(10, parseInt(concurrencyInp.value) || 4));
+    const scope = scopeSel.value;
+
+    running = true; goBtn.disabled = true;
+    clearResults();
+    setStatus('running', '准备中', 2);
+    queuePanel.classList.add('show');
+    queuePanel.classList.remove('collapsed');
+    startMemMonitor();
+
+    projectFiles = {};
+    urlToLocalPath = new Map();
+    dedupedCount = 0;
+
+    try {
+      setStatus('running', '抓取页面', 5);
+      const visited = new Set();
+      const queue = [{ url: target, depth: 0 }];
+      const pagePaths = [];
+      const rootHost = new URL(target).hostname;
+      const rootPath = new URL(target).pathname.replace(/\/[^/]*$/, '/');
+      const sameHost = (u) => { try { return new URL(u).hostname === rootHost; } catch { return false; } };
+      const samePath = (u) => { try { return new URL(u).pathname.startsWith(rootPath); } catch { return false; } };
+      const inScope = (u) => {
+        if (scope === 'same-host') return sameHost(u);
+        if (scope === 'same-path') return sameHost(u) && samePath(u);
+        return true;
+      };
+
+      while (queue.length && pagePaths.length < maxPages) {
+        const batch = queue.splice(0, Math.min(concurrency, maxPages - pagePaths.length));
+        if (!batch.length) break;
+
+        const results = await Promise.all(batch.map(async (item) => {
+          if (visited.has(item.url)) return null;
+          visited.add(item.url);
+          const qIdx = addQ((() => { try { return new URL(item.url).pathname.slice(0, 50) || '/'; } catch { return item.url.slice(0, 50); } })(), 'HTML');
+          setQ(qIdx, 'loading');
+          try {
+            const html = await fetchText(item.url);
+            const path = structuredPath(item.url) || ((outputDir ? outputDir + '/' : '') + 'page_' + Date.now() + '.html');
+            let fp = path, i = 1;
+            while (projectFiles[fp]) { fp = path.replace(/(\.\w+)?$/, m => `_${i}${m}`); i++; }
+            projectFiles[fp] = { type: 'text', content: html };
+            urlToLocalPath.set(item.url, fp);
+            setQ(qIdx, 'done', (html.length / 1024).toFixed(1) + ' KB');
+            return { url: item.url, depth: item.depth, html, path: fp };
+          } catch (e) {
+            setQ(qIdx, 'fail', e.message.slice(0, 30), e.message);
+            return null;
+          }
+        }));
+
+        for (const r of results) {
+          if (!r) continue;
+          pagePaths.push(r.path);
+          if (r.depth < depth) {
+            const doc = new DOMParser().parseFromString(r.html, 'text/html');
+            const links = new Set();
+            doc.querySelectorAll('a[href]').forEach(a => {
+              const href = a.getAttribute('href');
+              if (!href || /^(#|mailto:|javascript:)/i.test(href)) return;
+              const absUrl = abs(href, r.url);
+              if (!absUrl || !/^https?:/i.test(absUrl)) return;
+              if (!inScope(absUrl)) return;
+              const clean = absUrl.split('#')[0];
+              if (!visited.has(clean) && !queue.some(q => q.url === clean)) links.add(clean);
+            });
+            links.forEach(link => queue.push({ url: link, depth: r.depth + 1 }));
+          }
+        }
+        const pct = Math.min(40, 5 + (pagePaths.length / maxPages) * 35);
+        setStatus('running', `已抓取 ${pagePaths.length} 页`, pct);
+      }
+
+      stats.pages = pagePaths.length;
+
+      setStatus('running', '下载资源', 45);
+      const allResources = new Map();
+      for (const path of pagePaths) {
+        const f = projectFiles[path];
+        if (!f || f.type !== 'text') continue;
+        const doc = new DOMParser().parseFromString(f.content, 'text/html');
+        doc.querySelectorAll('link[rel="stylesheet"][href]').forEach(l => {
+          const u = abs(l.getAttribute('href'), target);
+          if (u) allResources.set(u, 'css');
+        });
+        doc.querySelectorAll('script[src]').forEach(s => {
+          const u = abs(s.getAttribute('src'), target);
+          if (u) allResources.set(u, 'js');
+        });
+        doc.querySelectorAll('img[src]').forEach(i => {
+          const u = abs(i.getAttribute('src'), target);
+          if (u) allResources.set(u, 'img');
+        });
+        doc.querySelectorAll('img[srcset], source[srcset]').forEach(el => {
+          const ss = el.getAttribute('srcset');
+          if (!ss) return;
+          ss.split(',').forEach(part => {
+            const u = abs(part.trim().split(/\s+/)[0], target);
+            if (u) allResources.set(u, 'img');
+          });
+        });
+      }
+
+      const usedPaths = new Set(Object.keys(projectFiles));
+      const resourceMap = new Map();
+      const localList = [...allResources].filter(([u]) => !isCrossOrigin(u, target));
+      const ORDER = { css: 0, js: 1, font: 2, img: 3, other: 5 };
+      localList.sort((a, b) => (ORDER[a[1]] || 9) - (ORDER[b[1]] || 9));
+
+      let idx = 0;
+      async function worker() {
+        while (idx < localList.length) {
+          const [url, hint] = localList[idx++];
+          if (resourceMap.has(url)) { dedupedCount++; continue; }
+          const qIdx = addQ(safeName(url, 'res'), hint.toUpperCase());
+          setQ(qIdx, 'loading');
+          try {
+            let content, isBinary = false, size = 0;
+            if (hint === 'img' || hint === 'font') {
+              const b = await fetchBlob(url);
+              size = b.size;
+              if (size > MAX_FILE_SIZE) {
+                setQ(qIdx, 'fail', '超大文件', '文件过大');
+                continue;
+              }
+              content = b; isBinary = true;
+            } else {
+              const t = await fetchText(url);
+              size = t.length;
+              content = t;
+            }
+            let path = sameHost(url) ? structuredPath(url) : ((outputDir ? outputDir + '/' : '') + 'assets/' + safeName(url, 'f' + getExt(url, '')));
+            if (!path) path = (outputDir ? outputDir + '/' : '') + 'assets/' + safeName(url, 'f' + getExt(url, ''));
+            let fp = path, i = 1;
+            while (usedPaths.has(fp)) { fp = path.replace(/(\.\w+)?$/, m => `_${i}${m}`); i++; }
+            usedPaths.add(fp);
+            resourceMap.set(url, fp);
+            projectFiles[fp] = { type: isBinary ? 'blob' : 'text', content };
+            if (hint === 'css') stats.css++;
+            else if (hint === 'js') stats.js++;
+            else if (hint === 'img') stats.img++;
+            else if (hint === 'font') stats.font++;
+            setQ(qIdx, 'done', (size / 1024).toFixed(1) + ' KB');
+            updateStats();
+          } catch (e) {
+            setQ(qIdx, 'fail', e.message.slice(0, 30), e.message);
+          }
+        }
+      }
+      await Promise.all(Array.from({ length: concurrency }, worker));
+
+      setStatus('running', '重写路径', 88);
+      for (const pagePath of pagePaths) {
+        const f = projectFiles[pagePath];
+        if (!f || f.type !== 'text') continue;
+        const doc = new DOMParser().parseFromString(f.content, 'text/html');
+        const baseDir = pagePath.split('/').slice(0, -1).join('/');
+        const rel = (tp) => {
+          if (!tp) return tp;
+          const from = baseDir ? baseDir.split('/') : [];
+          const to = tp.split('/');
+          let i = 0;
+          while (i < from.length && i < to.length && from[i] === to[i]) i++;
+          const up = from.length - i;
+          const down = to.slice(i).join('/');
+          return (up > 0 ? '../'.repeat(up) : '') + down || tp;
+        };
+        const rewrite = (el, attr) => {
+          const v = el.getAttribute(attr);
+          if (!v || /^(data:|#|javascript:|mailto:)/i.test(v)) return;
+          const u = abs(v, target);
+          if (!u) return;
+          const local = resourceMap.get(u) || urlToLocalPath.get(u);
+          if (local) el.setAttribute(attr, rel(local));
+        };
+        doc.querySelectorAll('link[rel="stylesheet"][href]').forEach(l => rewrite(l, 'href'));
+        doc.querySelectorAll('script[src]').forEach(s => rewrite(s, 'src'));
+        doc.querySelectorAll('img[src]').forEach(i => rewrite(i, 'src'));
+        doc.querySelectorAll('source[src]').forEach(s => rewrite(s, 'src'));
+        doc.querySelectorAll('video[poster]').forEach(v => rewrite(v, 'poster'));
+        doc.querySelectorAll('img[srcset], source[srcset]').forEach(el => {
+          const ss = el.getAttribute('srcset');
+          if (!ss) return;
+          const parts = ss.split(',').map(s => s.trim()).filter(Boolean);
+          const newParts = parts.map(part => {
+            const tokens = part.split(/\s+/);
+            const u = tokens[0];
+            const desc = tokens.slice(1).join(' ');
+            const absUrl = abs(u, target);
+            if (!absUrl) return part;
+            const local = resourceMap.get(absUrl) || urlToLocalPath.get(absUrl);
+            return local ? [rel(local), ...desc.split(' ')].filter(Boolean).join(' ') : part;
+          });
+          el.setAttribute('srcset', newParts.join(', '));
+        });
+        doc.querySelectorAll('a[href]').forEach(a => {
+          const href = a.getAttribute('href');
+          if (!href || /^(#|javascript:|mailto:)/i.test(href)) return;
+          const u = abs(href, target);
+          if (u && urlToLocalPath.has(u)) a.setAttribute('href', rel(urlToLocalPath.get(u)));
+        });
+        doc.querySelectorAll('[style*="url("]').forEach(el => {
+          const s = el.getAttribute('style');
+          el.setAttribute('style', s.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, q, u) => {
+            if (/^(data:|https?:|\/\/|#)/i.test(u)) return full;
+            const absUrl = abs(u, target);
+            if (!absUrl) return full;
+            const local = resourceMap.get(absUrl);
+            return local ? `url("${rel(local)}")` : full;
+          }));
+        });
+        doc.querySelectorAll('style').forEach(s => {
+          s.textContent = s.textContent.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, q, u) => {
+            if (/^(data:|https?:|\/\/|#)/i.test(u)) return full;
+            const absUrl = abs(u, target);
+            if (!absUrl) return full;
+            const local = resourceMap.get(absUrl);
+            return local ? `url("${rel(local)}")` : full;
+          });
+        });
+        f.content = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+      }
+
+      projectFiles['README.txt'] = { type: 'text', content: `Web UI Analyzer\n源: ${target}\n页面: ${pagePaths.length}\n时间: ${new Date().toLocaleString()}\n` };
+
+      await finalizePackage(target);
+    } catch (e) {
+      console.error(e);
+      setStatus('error', '失败', 0);
+      toast('失败: ' + e.message);
+    } finally {
+      running = false;
+      goBtn.disabled = false;
+      stopMemMonitor();
+    }
+  }
+
+  goBtn.addEventListener('click', scrape);
+  urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') scrape(); });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#downloadBtn') || e.target.closest('#downloadTopBtn')) {
+      e.preventDefault();
+      doDownload();
+    }
+  });
+  function doDownload() {
+    if (!blob) return toast('没有可下载的内容');
+    try {
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u; a.download = fname || 'webui-export.zip';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(u); }, 1500);
+      toast('已开始下载');
+    } catch (err) { toast('下载失败: ' + err.message); }
+  }
+
+  resetBtn.addEventListener('click', () => {
+    if (running) return;
+    clearResults();
+    toast('已清空');
+  });
+
+  // ============================================================
+  // 超级钻探
+  // ============================================================
+  const NUKE_STORAGE_KEY = 'webui-nuke-quota';
+  const NUKE_MAX_PER_DAY = 3;
+
+  const nukeBtn = $('nukeBtn');
+  const nukeQuota = $('nukeQuota');
+  const nukeBackdrop = $('nukeBackdrop');
+  const nukeRemainEl = $('nukeRemain');
+  const nukeConfirm = $('nukeConfirm');
+  const nukeCancel = $('nukeCancel');
+  const nukeLaunch = $('nukeLaunch');
+  const superBadge = $('superBadge');
+
+  function getNukeQuota() {
+    const today = new Date().toISOString().slice(0, 10);
+    let data;
+    try { data = JSON.parse(localStorage.getItem(NUKE_STORAGE_KEY) || '{}'); }
+    catch { data = {}; }
+    if (data.date !== today) {
+      data = { date: today, used: 0 };
+      localStorage.setItem(NUKE_STORAGE_KEY, JSON.stringify(data));
+    }
+    return data;
+  }
+  function setNukeUsed(n) {
+    const today = new Date().toISOString().slice(0, 10);
+    localStorage.setItem(NUKE_STORAGE_KEY, JSON.stringify({ date: today, used: n }));
+  }
+  function refreshNukeUI() {
+    const q = getNukeQuota();
+    const remain = Math.max(0, NUKE_MAX_PER_DAY - q.used);
+    nukeQuota.textContent = remain + '/' + NUKE_MAX_PER_DAY;
+    if (nukeRemainEl) nukeRemainEl.textContent = remain;
+    nukeBtn.disabled = remain <= 0;
+    if (remain <= 0) nukeBtn.title = '今日次数已用完，明天再来';
+  }
+  refreshNukeUI();
+
+  nukeBtn.addEventListener('click', () => {
+    const q = getNukeQuota();
+    const remain = Math.max(0, NUKE_MAX_PER_DAY - q.used);
+    if (remain <= 0) return toast('今日 3 次已用完，请明天再来');
+    nukeConfirm.checked = false;
+    nukeLaunch.disabled = true;
+    refreshNukeUI();
+    nukeBackdrop.classList.add('show');
+  });
+
+  function closeNuke() { nukeBackdrop.classList.remove('show'); }
+  nukeCancel.addEventListener('click', closeNuke);
+  nukeBackdrop.addEventListener('click', (e) => { if (e.target === nukeBackdrop) closeNuke(); });
+  nukeConfirm.addEventListener('change', () => { nukeLaunch.disabled = !nukeConfirm.checked; });
+
+  nukeLaunch.addEventListener('click', async () => {
+    const q = getNukeQuota();
+    const remain = Math.max(0, NUKE_MAX_PER_DAY - q.used);
+    if (remain <= 0) { toast('今日次数已用完'); closeNuke(); return; }
+    setNukeUsed(q.used + 1);
+    refreshNukeUI();
+    closeNuke();
+    startSuperDrill();
+  });
+
+  async function startSuperDrill() {
+    const target = urlInput.value.trim();
+    if (!target) return toast('请先输入网址');
+    if (!/^https?:\/\//i.test(target)) return toast('网址需以 http(s):// 开头');
+
+    document.body.classList.add('super-mode-running');
+    superBadge.classList.add('show');
+    goBtn.disabled = true;
+    running = true;
+    startMemMonitor();
+
+    resetQueue();
+    clearResults();
+    queuePanel.classList.add('show');
+    queuePanel.classList.remove('collapsed');
+
+    projectFiles = {};
+    urlToLocalPath = new Map();
+    dedupedCount = 0;
+    stats = { pages: 0, css: 0, js: 0, img: 0, font: 0 };
+
+    const rootHost = new URL(target).hostname;
+    const visited = new Set();
+    const pagePaths = [];
+    const allResources = new Map();
+    const discoveredApi = new Set();
+    const queue = [{ url: target, depth: 0 }];
+    visited.add(target);
+
+    const HARD_LIMIT = 2000;
+    const CONCURRENCY = 8;
+    const TIMEOUT = 20000;
+
+    const sameHost = (u) => { try { return new URL(u).hostname === rootHost; } catch { return false; } };
+    const absUrl = (u, base) => { if (!u) return null; u = u.trim(); if (/^(data:|javascript:|mailto:|#)/i.test(u)) return null; try { return new URL(u, base).href; } catch { return null; } };
+    const isAssetUrl = (u) => /\.(css|js|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf|eot|mp4|webm|mp3|pdf|zip|xml|txt)(\?|$)/i.test(u);
+
+    const safeFetchText = async (u, timeout = TIMEOUT) => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeout);
+      try {
+        const r = await fetch(u, { signal: ctrl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.text();
+      } catch (e) {
+        if (e.name === 'AbortError') throw new Error('超时');
+        if (e.message && e.message.includes('fetch')) throw new Error('网络错误');
+        throw e;
+      } finally { clearTimeout(t); }
+    };
+    const safeFetchBlob = async (u, timeout = TIMEOUT) => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeout);
+      try {
+        const r = await fetch(u, { signal: ctrl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.blob();
+      } catch (e) {
+        if (e.name === 'AbortError') throw new Error('超时');
+        if (e.message && e.message.includes('fetch')) throw new Error('网络错误');
+        throw e;
+      } finally { clearTimeout(t); }
+    };
+
+    toast('正在扫描 sitemap.xml...');
+    try {
+      const sitemapUrl = new URL('/sitemap.xml', target).href;
+      const sm = await safeFetchText(sitemapUrl, 8000);
+      const urls = [...sm.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map(m => m[1].trim());
+      urls.forEach(u => {
+        if (sameHost(u) && !visited.has(u)) { visited.add(u); queue.push({ url: u, depth: 1 }); }
+      });
+      if (urls.length) toast(`sitemap 发现 ${urls.length} 个链接`);
+    } catch {}
+
+    try {
+      const robotsUrl = new URL('/robots.txt', target).href;
+      const rb = await safeFetchText(robotsUrl, 5000);
+      const sitemaps = [...rb.matchAll(/Sitemap:\s*(.+)/gi)].map(m => m[1].trim());
+      for (const sm of sitemaps) {
+        try {
+          const smText = await safeFetchText(sm, 8000);
+          const urls = [...smText.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map(m => m[1].trim());
+          urls.forEach(u => {
+            if (sameHost(u) && !visited.has(u)) { visited.add(u); queue.push({ url: u, depth: 1 }); }
+          });
+        } catch {}
+      }
+    } catch {}
+
+    const spaIframe = document.createElement('iframe');
+    spaIframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1440px;height:900px;border:0;';
+    spaIframe.sandbox = 'allow-same-origin allow-scripts allow-popups allow-forms';
+    document.body.appendChild(spaIframe);
+
+    function renderSPA(url, timeout = 12000) {
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (r) => { if (done) return; done = true; clearTimeout(timer); spaIframe.onload = null; resolve(r); };
+        const timer = setTimeout(() => {
+          try {
+            const doc = spaIframe.contentDocument;
+            finish(doc ? '<!DOCTYPE html>\n' + doc.documentElement.outerHTML : null);
+          } catch { finish(null); }
+        }, timeout);
+        spaIframe.onload = () => {
+          setTimeout(() => {
+            try {
+              const doc = spaIframe.contentDocument;
+              finish(doc ? '<!DOCTYPE html>\n' + doc.documentElement.outerHTML : null);
+            } catch { finish(null); }
+          }, 2000);
+        };
+        spaIframe.src = url;
+      });
+    }
+
+    function isLikelySPA(html) {
+      if (!html) return false;
+      const hasRoot = /<div\s+id=["'](root|app|__next|__nuxt)["']/i.test(html);
+      const hasReact = /__NEXT_DATA__|__NUXT__|react|vue/i.test(html);
+      return hasRoot || (html.length < 3000 && hasReact);
+    }
+
+    function extractLinks(html, baseUrl) {
+      const links = new Set();
+      if (!html) return links;
+      const attrRe = /(?:href|src|action|data-src|data-href|data-url|poster|content)\s*=\s*["']([^"']+)["']/gi;
+      let m;
+      while ((m = attrRe.exec(html))) {
+        const v = m[1];
+        if (!v || /^(data:|javascript:|mailto:|#)/i.test(v)) continue;
+        const a = absUrl(v, baseUrl);
+        if (a) links.add(a);
+      }
+      try {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('a[href], link[href], script[src], iframe[src], img[src], source[src], video[src], audio[src]').forEach(el => {
+          const attr = el.hasAttribute('href') ? 'href' : 'src';
+          const u = absUrl(el.getAttribute(attr), baseUrl);
+          if (u) links.add(u);
+        });
+        doc.querySelectorAll('img[srcset], source[srcset]').forEach(el => {
+          const ss = el.getAttribute('srcset');
+          if (!ss) return;
+          ss.split(',').forEach(p => {
+            const u = absUrl(p.trim().split(/\s+/)[0], baseUrl);
+            if (u) links.add(u);
+          });
+        });
+        doc.querySelectorAll('video[poster]').forEach(v => {
+          const u = absUrl(v.getAttribute('poster'), baseUrl);
+          if (u) links.add(u);
+        });
+        doc.querySelectorAll('form[action]').forEach(f => {
+          const u = absUrl(f.getAttribute('action'), baseUrl);
+          if (u) links.add(u);
+        });
+        doc.querySelectorAll('meta[http-equiv="refresh"]').forEach(m2 => {
+          const match = (m2.getAttribute('content') || '').match(/url=(.+)/i);
+          if (match) { const u = absUrl(match[1].trim(), baseUrl); if (u) links.add(u); }
+        });
+        doc.querySelectorAll('style').forEach(s => {
+          const re = /url\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
+          let mm;
+          while ((mm = re.exec(s.textContent))) {
+            const u = absUrl(mm[1], baseUrl);
+            if (u) links.add(u);
+          }
+        });
+        doc.querySelectorAll('[style*="url("]').forEach(el => {
+          const re = /url\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
+          let mm;
+          while ((mm = re.exec(el.getAttribute('style')))) {
+            const u = absUrl(mm[1], baseUrl);
+            if (u) links.add(u);
+          }
+        });
+      } catch {}
+      const jsPathRe = /["']((?:https?:)?\/\/[^"']+|\/[a-zA-Z0-9_\-\/\.]+)["']/g;
+      let jm;
+      while ((jm = jsPathRe.exec(html))) {
+        const v = jm[1];
+        if (v.startsWith('//')) {
+          const u = 'https:' + v;
+          if (sameHost(u)) links.add(u);
+        } else if (v.startsWith('/')) {
+          const u = absUrl(v, baseUrl);
+          if (u && sameHost(u)) links.add(u);
+        }
+      }
+      return links;
+    }
+
+    let loopCount = 0;
+    const MAX_LOOP = 500;
+
+    while (queue.length > 0 && visited.size < HARD_LIMIT && loopCount < MAX_LOOP) {
+      loopCount++;
+      const batch = queue.splice(0, Math.min(CONCURRENCY, HARD_LIMIT - pagePaths.length));
+
+      await Promise.all(batch.map(async (item) => {
+        const qIdx = addQ(
+          (() => { try { return new URL(item.url).pathname.slice(0, 60) || '/'; } catch { return item.url.slice(0, 60); } })(),
+          'L' + item.depth
+        );
+        setQ(qIdx, 'loading');
+
+        let html = null;
+        let usedSPA = false;
+
+        try { html = await safeFetchText(item.url, TIMEOUT); }
+        catch (e) {
+          try { html = await renderSPA(item.url); usedSPA = true; } catch {}
+        }
+
+        if (html && isLikelySPA(html)) {
+          const rendered = await renderSPA(item.url);
+          if (rendered && rendered.length > html.length * 1.3) { html = rendered; usedSPA = true; }
+        }
+
+        if (!html) { setQ(qIdx, 'fail', '访问失败', '无法访问'); return; }
+
+        const path = structuredPath(item.url) || ((outputDir ? outputDir + '/' : '') + 'page_' + Date.now() + '.html');
+        let fp = path, i = 1;
+        while (projectFiles[fp]) { fp = path.replace(/(\.\w+)?$/, m => `_${i}${m}`); i++; }
+        projectFiles[fp] = { type: 'text', content: html };
+        urlToLocalPath.set(item.url, fp);
+        setQ(qIdx, 'done', (html.length / 1024).toFixed(1) + ' KB' + (usedSPA ? ' SPA' : ''));
+
+        const links = extractLinks(html, item.url);
+        for (const u of links) {
+          if (!u || visited.has(u)) continue;
+          if (isAssetUrl(u)) {
+            if (!allResources.has(u)) allResources.set(u, classify(u));
+            continue;
+          }
+          if (!sameHost(u)) continue;
+          visited.add(u);
+          queue.push({ url: u, depth: item.depth + 1 });
+        }
+
+        try {
+          const apiRe = /(?:fetch|axios\.\w+|\.open)\s*\(\s*["'`]([^"'`]+)["'`]/gi;
+          let am;
+          while ((am = apiRe.exec(html))) {
+            const api = absUrl(am[1], item.url);
+            if (api && sameHost(api) && !discoveredApi.has(api)) {
+              discoveredApi.add(api);
+              if (!visited.has(api)) { visited.add(api); queue.push({ url: api, depth: item.depth + 1 }); }
+            }
+          }
+        } catch {}
+
+        if (fp.endsWith('.html')) pagePaths.push(fp);
+
+        const pct = Math.min(85, 5 + (visited.size / HARD_LIMIT) * 80);
+        setStatus('running', `钻探中 ${pagePaths.length} 页`, pct);
+      }));
+    }
+
+    stats.pages = pagePaths.length;
+
+    const assetList = [...allResources.keys()].filter(u => isAssetUrl(u));
+    toast(`页面钻探完成：${pagePaths.length} 页，发现 ${assetList.length} 个资源，开始下载...`);
+
+    const usedPaths = new Set(Object.keys(projectFiles));
+    const resourcePathMap = new Map();
+    let downloadedCount = 0;
+
+    async function downloadAsset(url) {
+      if (resourcePathMap.has(url)) return;
+      const type = classify(url);
+      let path;
+      try {
+        const u = new URL(url);
+        let pathname = u.pathname.replace(/^\//, '');
+        if (!pathname || pathname.endsWith('/')) pathname += 'index';
+        path = (outputDir ? outputDir + '/' : '') + pathname.replace(/[^\w.\-\/]/g, '_');
+      } catch { path = (outputDir ? outputDir + '/' : '') + 'asset_' + (++downloadedCount); }
+      let final = path, i = 1;
+      while (usedPaths.has(final)) { final = path.replace(/(\.\w+)?$/, m => `_${i}${m}`); i++; }
+      usedPaths.add(final);
+
+      const qIdx = addQ(url.slice(-60), type.toUpperCase());
+      setQ(qIdx, 'loading');
+      try {
+        let content, isBinary = false, size = 0;
+        if (['img', 'font', 'media', 'doc'].includes(type)) {
+          const b = await safeFetchBlob(url, TIMEOUT);
+          size = b.size;
+          if (size > MAX_FILE_SIZE) { setQ(qIdx, 'fail', '超大文件', '文件过大'); return; }
+          content = b; isBinary = true;
+        } else {
+          const t = await safeFetchText(url, TIMEOUT);
+          content = t; isBinary = false; size = t.length;
+        }
+        projectFiles[final] = { type: isBinary ? 'blob' : 'text', content };
+        resourcePathMap.set(url, final);
+        if (type === 'css') stats.css++;
+        else if (type === 'js') stats.js++;
+        else if (type === 'img') stats.img++;
+        else if (type === 'font') stats.font++;
+        downloadedCount++;
+        setQ(qIdx, 'done', (size / 1024).toFixed(1) + ' KB');
+        updateStats();
+      } catch (e) {
+        setQ(qIdx, 'fail', e.message.slice(0, 30), e.message);
+      }
+    }
+
+    for (let i = 0; i < assetList.length; i += CONCURRENCY) {
+      await Promise.all(assetList.slice(i, i + CONCURRENCY).map(downloadAsset));
+      const pct = 85 + ((i + CONCURRENCY) / assetList.length) * 12;
+      setStatus('running', `下载资源 ${downloadedCount}/${assetList.length}`, Math.min(97, pct));
+    }
+
+    setStatus('running', '重写路径', 97);
+    for (const p of pagePaths) {
+      const f = projectFiles[p];
+      if (!f || f.type !== 'text') continue;
+      const pagePath = p;
+      const doc = new DOMParser().parseFromString(f.content, 'text/html');
+      const baseDir = pagePath.split('/').slice(0, -1).join('/');
+      const rel = (tp) => {
+        if (!tp) return tp;
+        const from = baseDir ? baseDir.split('/') : [];
+        const to = tp.split('/');
+        let i = 0;
+        while (i < from.length && i < to.length && from[i] === to[i]) i++;
+        const up = from.length - i;
+        const down = to.slice(i).join('/');
+        return (up > 0 ? '../'.repeat(up) : '') + down || tp;
+      };
+      const rewrite = (el, attr) => {
+        const v = el.getAttribute(attr);
+        if (!v || /^(data:|#|javascript:|mailto:)/i.test(v)) return;
+        const a = absUrl(v, target);
+        if (!a) return;
+        const local = resourcePathMap.get(a) || urlToLocalPath.get(a);
+        if (local) el.setAttribute(attr, rel(local));
+      };
+      ['link[href]', 'script[src]', 'img[src]', 'iframe[src]', 'source[src]', 'video[src]', 'audio[src]', 'form[action]'].forEach(sel => {
+        const attr = sel.match(/\[(\w+)\]/)[1];
+        doc.querySelectorAll(sel).forEach(el => rewrite(el, attr));
+      });
+      doc.querySelectorAll('img[srcset], source[srcset]').forEach(el => {
+        const ss = el.getAttribute('srcset');
+        if (!ss) return;
+        const parts = ss.split(',').map(s => s.trim()).filter(Boolean);
+        const newParts = parts.map(part => {
+          const tokens = part.split(/\s+/);
+          const u = tokens[0];
+          const desc = tokens.slice(1).join(' ');
+          const a = absUrl(u, target);
+          const local = resourcePathMap.get(a) || urlToLocalPath.get(a);
+          return local ? [rel(local), ...desc.split(' ')].filter(Boolean).join(' ') : part;
+        });
+        el.setAttribute('srcset', newParts.join(', '));
+      });
+      doc.querySelectorAll('video[poster]').forEach(v => rewrite(v, 'poster'));
+      doc.querySelectorAll('a[href]').forEach(a => {
+        const href = a.getAttribute('href');
+        if (!href || /^(#|javascript:|mailto:)/i.test(href)) return;
+        const u = absUrl(href, target);
+        if (u && urlToLocalPath.has(u)) a.setAttribute('href', rel(urlToLocalPath.get(u)));
+      });
+      doc.querySelectorAll('[style*="url("]').forEach(el => {
+        const s = el.getAttribute('style');
+        el.setAttribute('style', s.replace(/url\(\s*['"]?([^'")]+)['"]?\s*\)/gi, (full, u) => {
+          if (/^(data:|https?:|\/\/|#)/i.test(u)) return full;
+          const a = absUrl(u, target);
+          const local = resourcePathMap.get(a);
+          return local ? `url("${rel(local)}")` : full;
+        }));
+      });
+      doc.querySelectorAll('style').forEach(s => {
+        s.textContent = s.textContent.replace(/url\(\s*['"]?([^'")]+)['"]?\s*\)/gi, (full, u) => {
+          if (/^(data:|https?:|\/\/|#)/i.test(u)) return full;
+          const a = absUrl(u, target);
+          const local = resourcePathMap.get(a);
+          return local ? `url("${rel(local)}")` : full;
+        });
+      });
+      f.content = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    }
+
+    projectFiles['README.txt'] = {
+      type: 'text',
+      content: `超级钻探报告\n源: ${target}\n页面: ${pagePaths.length}\n资源: ${downloadedCount}\nAPI: ${discoveredApi.size}\n时间: ${new Date().toLocaleString()}\n`
+    };
+
+    await finalizePackage(target);
+
+    spaIframe.remove();
+    document.body.classList.remove('super-mode-running');
+    superBadge.classList.remove('show');
+    goBtn.disabled = false;
+    running = false;
+    stopMemMonitor();
+  }
+
+  // ============================================================
+  // 设置面板 & 缓存管理
+  // ============================================================
+  const settingsBackdrop = $('settingsBackdrop');
+  const outputDirInput = $('outputDirInput');
+  const genNavPageCheck = $('genNavPage');
+
+  $('settingsBtn').addEventListener('click', () => {
+    outputDirInput.value = outputDir;
+    genNavPageCheck.checked = genNavPage;
+    updateCacheUI();
+    settingsBackdrop.classList.add('show');
+  });
+
+  function closeSettings() { settingsBackdrop.classList.remove('show'); }
+  $('settingsCancelBtn').addEventListener('click', closeSettings);
+  settingsBackdrop.addEventListener('click', e => {
+    if (e.target === settingsBackdrop) closeSettings();
+  });
+
+  $('settingsSaveBtn').addEventListener('click', () => {
+    let val = outputDirInput.value.trim();
+    val = val.replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/');
+    outputDir = val;
+    genNavPage = genNavPageCheck.checked;
+    try {
+      localStorage.setItem('webui-output-dir', outputDir);
+      localStorage.setItem('webui-gen-nav', genNavPage ? '1' : '0');
+    } catch {}
+    outputDirQuick.value = outputDir;
+    genNavPageQuick.value = genNavPage ? 'on' : 'off';
+    toast('设置已保存');
+    closeSettings();
+  });
+
+  outputDirQuick.addEventListener('change', () => {
+    let val = outputDirQuick.value.trim();
+    val = val.replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/');
+    outputDir = val;
+    outputDirQuick.value = outputDir;
+    try { localStorage.setItem('webui-output-dir', outputDir); } catch {}
+    outputDirInput.value = outputDir;
+  });
+  genNavPageQuick.addEventListener('change', () => {
+    genNavPage = genNavPageQuick.value === 'on';
+    try { localStorage.setItem('webui-gen-nav', genNavPage ? '1' : '0'); } catch {}
+    genNavPageCheck.checked = genNavPage;
+  });
+
+  function formatBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+    if (b < 1024 * 1024 * 1024) return (b / 1024 / 1024).toFixed(1) + ' MB';
+    return (b / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  }
+  function getDeviceMemory() {
+    if (performance.memory && performance.memory.jsHeapSizeLimit) return performance.memory.jsHeapSizeLimit;
+    if (navigator.deviceMemory) return navigator.deviceMemory * 1024 * 1024 * 1024;
+    return 2 * 1024 * 1024 * 1024;
+  }
+  function updateCacheUI() {
+    let used = 0;
+    const total = getDeviceMemory();
+    if (performance.memory && performance.memory.usedJSHeapSize) {
+      used = performance.memory.usedJSHeapSize;
+    } else {
+      for (const k in projectFiles) {
+        const f = projectFiles[k];
+        used += f.type === 'text' ? f.content.length : f.content.size;
+      }
+    }
+    const free = Math.max(0, total - used);
+    const pct = Math.min(100, (used / total) * 100);
+
+    $('cacheUsed').textContent = formatBytes(used);
+    $('cacheFree').textContent = formatBytes(free);
+    $('cacheUsedBig').textContent = formatBytes(used);
+    $('cacheFreeBig').textContent = formatBytes(free);
+    $('cacheTotalBig').textContent = formatBytes(total);
+
+    const fill = $('cacheBarFill');
+    fill.style.width = pct + '%';
+    fill.className = 'cache-bar-fill' + (pct > 85 ? ' danger' : pct > 65 ? ' warn' : '');
+
+    const warn = $('cacheWarn');
+    if (pct > 85) {
+      warn.className = 'cache-warn show danger';
+      warn.innerHTML = '⚠ 缓存已用 <strong>' + pct.toFixed(0) + '%</strong>，<strong>建议立即清理</strong>，否则可能导致闪退。';
+    } else if (pct > 65) {
+      warn.className = 'cache-warn show';
+      warn.innerHTML = '缓存已用 <strong>' + pct.toFixed(0) + '%</strong>，抓大站前建议先清理一下。';
+    } else {
+      warn.className = 'cache-warn';
+    }
+  }
+
+  $('refreshCacheBtn').addEventListener('click', () => {
+    updateCacheUI();
+    toast('已刷新');
+  });
+
+  $('clearCacheBtn').addEventListener('click', () => {
+    if (!confirm('确认清理缓存？\n\n会清空：当前抓取临时数据、预览缓存、错误日志。\n不会删除：已下载的压缩包。')) return;
+    projectFiles = {};
+    urlToLocalPath = new Map();
+    queueData.length = 0;
+    if (queueInner) {
+      queueInner.style.height = '0px';
+      queueInner.replaceChildren();
+    }
+    updateQueueSummary();
+    try {
+      const keysToKeep = ['webui-output-dir', 'webui-gen-nav', 'webui-nuke-quota'];
+      const allKeys = Object.keys(localStorage);
+      allKeys.forEach(k => {
+        if (k.startsWith('webui-') && !keysToKeep.includes(k)) localStorage.removeItem(k);
+      });
+    } catch {}
+    if (window.gc) try { window.gc(); } catch {}
+    updateCacheUI();
+    toast('缓存已清理');
+  });
+
+  clearResults();
+})();
+</script>
+</body>
+</html>
