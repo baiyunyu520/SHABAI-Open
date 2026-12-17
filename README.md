@@ -163,3 +163,16 @@ SHABAI-Open 会从基础知识和实用教程开始，逐步形成更完整的�
 **🌐 SHABAI-Open — Explore. Learn. Build. Share.**
 
 > 开放知识，持续探索。让更多人理解技术，也让更多人有能力创造技术。
+
+---
+
+## ☁️ 开源项目：白城云 · 静态网站托管系统
+
+一个以 HTML、JSON 配置和独立目录为基础的轻量级静态网站托管原型。通过统一入口管理多个站点，并使用配置文件控制站点入口与启用状态。
+
+- 📂 [查看项目源码与完整说明](./Projects/BaiChen-Cloud/)
+- 🚀 [查看统一入口](./Projects/BaiChen-Cloud/index.html)
+- 🧩 [查看站点控制配置](./Projects/BaiChen-Cloud/control.json)
+- 📜 [查看 MIT 开源协议](./Projects/BaiChen-Cloud/LICENSE)
+
+> 当前版本属于静态托管原型，尚未实现在线上传、用户认证、动态存储和多租户权限隔离。请先阅读项目 README 中的安全边界与部署说明。
